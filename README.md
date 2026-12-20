@@ -7,8 +7,8 @@ vehicle/model definitions, schemas and relative source links are included.
 Clone the source repository with an account that has access:
 
 ```bash
-git clone https://github.com/nn44nniri/Phoenix_GNSSDenied_10Twins_Navigation.git Phoenix_GNSSDenied_10Twin_Navigation_v1
-cd Phoenix_GNSSDenied_10Twin_Navigation_v1
+git clone https://github.com/nn44nniri/Phoenix_GNSSDenied_10Twins_Navigation.git
+cd Phoenix_GNSSDenied_10Twins_Navigation
 ```
 
 Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
@@ -28,7 +28,7 @@ dataset acquisition. Resource packaging uses the accepted compiled libraries.
 `--reset-after` cleans generated state at completion or failure. To retain results
 for inspection, use `./tddt workflow`. Every normal workflow starts with a full
 reset. Stage logs and `RESULT.json` are stored outside the bundle under
-`../_validation/Phoenix_GNSSDenied_10Twin_Navigation_v1/`. Actual validation outcomes
+`../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`. Actual validation outcomes
 are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).
 
 Each accepted ten-twin build publishes a current FMU in each owner's `fmu/`

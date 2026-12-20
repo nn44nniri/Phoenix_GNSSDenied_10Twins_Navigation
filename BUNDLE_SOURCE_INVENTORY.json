@@ -6,8 +6,8 @@
       "bytes": 862
     },
     "BUNDLE_EXPORT.json": {
-      "sha256": "ad3fb4bf217e9fb579eb538c872605a0bc61bd63219d35210aa7bfaff111dc99",
-      "bytes": 3803
+      "sha256": "0e7a1d981be5449f4da4c0397a34c1f30fa82e2c7dbcef3f120945762edd28d5",
+      "bytes": 3875
     },
     "DOCUMENTATION_TRANSLATION.md": {
       "sha256": "66ddee6a0399bd0fee27e8e35e687bdb0c37d8828f7f2ed19e0cc4d7074d4848",
@@ -1214,8 +1214,8 @@
       "bytes": 687
     },
     "README.md": {
-      "sha256": "40771b9b76065735f0735254ee5f8064c637d0196ca59259ce2738cb6cb99f69",
-      "bytes": 3415
+      "sha256": "dc6002ea7d322b02337bbc2f332eb670bd9214bd35ab9cb947df8e318c9bb48d",
+      "bytes": 3371
     },
     "README_FA.md": {
       "sha256": "0e5dd45af02d3d4f2c476d96d7fea12329f73a77daf73015142541ff83cfa97d",
@@ -1382,8 +1382,8 @@
       "bytes": 3050
     },
     "SETUP.md": {
-      "sha256": "76d28569144efdeb1a4e3829e06f75305bd45ce838da8f4f54165cded003c4a0",
-      "bytes": 17765
+      "sha256": "1251e358c0280e3a7a016e5ed356fe312ac022168600beb4b8d9cae0f73dbf5f",
+      "bytes": 17759
     },
     "SOURCE_EXPORTS.json": {
       "sha256": "bbeb251f4860e54ba4d4fe3dabe65691dae81258a2ba40367014b77e34f43f78",
@@ -3482,8 +3482,8 @@
       "bytes": 3614
     },
     "WORKFLOW_VALIDATION.md": {
-      "sha256": "d398db579881052ff217809056fcaeafe35f2a1a74527522396d97f2fc94d8e4",
-      "bytes": 7718
+      "sha256": "b398b6819448b64ad3b3b81ec24cb9f313295f0edf56832ef5448fb7bf4e9fa7",
+      "bytes": 8688
     },
     "boulder_multilayer_map_builder_v20260814_1215/HOW_USAGE.md": {
       "sha256": "f66db1fd0372b9abf25f00d2a174e8140c1c25ee81bd24cba78de6e9413b9a00",

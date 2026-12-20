@@ -1,13 +1,13 @@
 # Phoenix GNSS-Denied 10-Twin Navigation: complete setup
 
-This guide starts from the source-only `Phoenix_GNSSDenied_10Twin_Navigation_v1`
+This guide starts from the source-only `Phoenix_GNSSDenied_10Twins_Navigation`
 bundle. Run commands from its root. The experiment profile is
 `dec_tddt_10twin`; Online launches a fresh ArduPilot/JSBSim SITL mission.
 
 ## One command for the complete sequence
 
 ```bash
-cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twin_Navigation_v1
+cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twins_Navigation
 
 # Display the execution order without deleting, installing or downloading:
 ./tddt workflow --dry-run
@@ -50,7 +50,7 @@ existing ownership-checked lifecycle closes any recorded Native session owned
 by this bundle. Logs remain outside the source tree:
 
 ```text
-../_validation/Phoenix_GNSSDenied_10Twin_Navigation_v1/<Toronto-time>_<PID>/
+../_validation/Phoenix_GNSSDenied_10Twins_Navigation/<Toronto-time>_<PID>/
     RESULT.json
     reset.log
     bootstrap.log

@@ -113,3 +113,19 @@ kept outside the bundle under `20261219_205810_52665/`. Source staging does not
 create a root Git repository, commit or push. All tested current/versioned FMUs
 and Native/Python build products were intentionally removed; the ordered CLI
 recreates them from the delivered sources.
+
+## Local folder relocation — 2026-12-19
+
+The working directory was renamed to `Phoenix_GNSSDenied_10Twins_Navigation`
+to match the GitHub repository. The atomic rename preserved every inventoried
+source byte, baseline directory, all 14 internal relative symlinks, and the Git
+repository before the current-path documentation was updated. The package's
+versioned release identity and its provenance policy remain consistent.
+
+The workflow dry-run and dependency-free TDOC factory-reset CLI resolved the
+new root. The actual `environment_fixed.sh` used by the workflow resolved all
+ten twin and layer roots beneath that directory. Its temporary bootstrap
+environment was removed by factory reset, followed by a zero-target dry-run.
+No compilation, download or training was needed for this directory relocation.
+New workflow logs use `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`;
+historical validation evidence remains at the original locations listed above.
