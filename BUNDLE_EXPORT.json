@@ -1,0 +1,83 @@
+{
+  "schema": "phoenix-source-export-summary-v2",
+  "prepared_on": "2026-12-19",
+  "source_bundle": "TDDT_integrated_fix_v4",
+  "bundle": "Phoenix_GNSSDenied_10Twin_Navigation_v1",
+  "source_original_modified_by_task": false,
+  "distribution": "source-only after validated execution and final factory reset",
+  "twin_count": 10,
+  "source_inventory": "BUNDLE_SOURCE_INVENTORY.json",
+  "validation_report": "WORKFLOW_VALIDATION.md",
+  "reset_entrypoint": "./tddt reset",
+  "complete_workflow": "./tddt workflow --reset-after",
+  "preserved_relative_symlinks": 14,
+  "intentionally_absent_root_directories": [
+    "docs",
+    "doc_v2"
+  ],
+  "markdown_language": "English; legacy filenames preserved for compatibility",
+  "omission_categories": {
+    "generated state, environment or build tree": 119,
+    "obsolete artifact checksums": 15,
+    "previous test/reset evidence": 13,
+    "compiled code or firmware": 1014,
+    "previous test output or recorded mission fixture": 82,
+    "backup or build output": 4,
+    "dataset, log or downloaded archive": 66,
+    "derived learned/reference products": 3,
+    "recorded/generated example output": 2,
+    "dataset or derived geometry": 9,
+    "historical delivery snapshots and evidence": 17,
+    "runtime/build state": 6,
+    "version-control metadata": 18
+  },
+  "validation": {
+    "cold_source_builds": "PASS; all ten twins, canonical inputs, ArduPlane SITL, JSBSim and first-party Python layers",
+    "available_ctest_passed": 46,
+    "ten_canonical_fmu_copies": "PASS; regular owner fmu files match accepted versioned artifacts",
+    "xsd_and_independent_fmi_load": "PASS for all ten",
+    "post_download_resource_packaging": "PASS; compiler_invoked=false",
+    "preparation_steps": 27,
+    "real_historical_weather_rows": 79056,
+    "targeted_workflow_tests_passed": 106,
+    "mission_reference_regressions_passed": 36,
+    "native_source_gui_sensor_tests_passed": 96,
+    "test_suite_counts_overlap": true,
+    "offline": {
+      "status": "PASS",
+      "samples": 4462,
+      "full_mission": true,
+      "fresh_knowledge_handoff": true
+    },
+    "online": {
+      "status": "PASS",
+      "cycles": 4485,
+      "full_mission": true,
+      "route_distance_m": 2385.2310013602178,
+      "actual_goal_error_m": 8.594808578591934,
+      "touchdown_confirmed": true,
+      "disarm_confirmed": true,
+      "GNSS_used": false
+    },
+    "browser_route_validation": "PASS for actual Offline and Online; complete and isolated PNG/SVG exports",
+    "final_source_only_audit": "PASS; reset dry-run zero targets, no compiled/data artifacts, source baseline intact",
+    "compiled_code_files": 0,
+    "dataset_files_by_format": 0,
+    "files_over_100MiB": 0,
+    "source_files_and_links": 27175,
+    "english_markdown_files": 784,
+    "valid_relative_internal_symlinks": 14
+  },
+  "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",
+  "source_recovery": {
+    "path": "DT3_MicroMet/docs/fmi_semantic_schema.json",
+    "kind": "original source schema, not training or runtime data",
+    "sha256": "022f96b8a9749dcee6c33f115e778ea8fa3b6c7558dc50c547143b6d7c190e74"
+  },
+  "source_reference_note": "Hand-defined qLPV constants are delivered as a source recipe; generated NPZ, learned ROM/Pareto products, execution evidence and compiled FMUs are removed by reset.",
+  "not_tested": [
+    "physical aircraft operation",
+    "hardware or full-envelope flight qualification"
+  ],
+  "github_publication": "User-authorized transfer target: private GitHub repository nn44nniri/Phoenix_GNSSDenied_10Twin_Navigation_v1. Transfer outcome and remote commit verification are recorded outside the bundle."
+}

@@ -1,0 +1,13 @@
+#pragma once
+#include "core.hpp"
+namespace dt6 {
+inline constexpr const char* inNames[]={"source_timestamp_s","dc_bus_voltage_V","dc_bus_current_A","shaft_speed_rpm","shaft_torque_Nm","motor_temperature_K","motor_current_A","motor_voltage_V","motor_power_independent_W","axial_air_speed_m_s","air_density_kg_m3","oblique_deg","sensor_valid","receive_timestamp_s","auxiliary_power_W","mechanical_demand_W","shaft_speed_rad_s"};
+inline constexpr double Input::* inPtrs[]={&Input::t,&Input::V,&Input::I,&Input::rpm,&Input::torque,&Input::T,&Input::Im,&Input::Vm,&Input::Pm,&Input::axial,&Input::rho,&Input::oblique,&Input::health,&Input::receive,&Input::aux,&Input::demand,&Input::omega};
+inline constexpr const char* outNames[]={"dc_power_observed_W","shaft_power_observed_W","shaft_power_est_W","shaft_torque_est_Nm","motor_voltage_est_V","efficiency_total","efficiency_esc","efficiency_motor","efficiency_esc_pred","loss_power_W","loss_energy_Wh","torque_residual_Nm","shaft_power_observed_sigma_W","shaft_power_est_sigma_W","propeller_axial_force_est_N","propeller_shaft_power_est_W","advance_ratio","CT","CP","dc_power_sigma_W","loss_power_sigma_upper_W","voltage_residual_V","covered_duration_s"};
+inline constexpr double Output::* outPtrs[]={&Output::dc,&Output::shaftObs,&Output::shaftEst,&Output::tauEst,&Output::voltageEst,&Output::eta,&Output::etaEsc,&Output::etaMotor,&Output::etaEscPred,&Output::loss,&Output::energy,&Output::residual,&Output::sigmaObs,&Output::sigmaEst,&Output::force,&Output::propPower,&Output::J,&Output::ct,&Output::cp,&Output::sigmaDC,&Output::sigmaLoss,&Output::voltageResidual,&Output::covered};
+inline constexpr const char* outUnits[]={"W","W","W","N.m","V","1","1","1","1","W","Wh","N.m","W","W","N","W","1","1","1","W","W","V","s"};
+inline constexpr const char* inUnits[]={"s","V","A","rpm","N.m","K","A","V","W","m/s","kg/m3","deg","1","s","W","W","rad/s"};
+inline constexpr const char* parNames[]={"Rm","Ke","Kt","I0","floor","Tmin","Tmax","maxAccel","maxDI","maxGap","diameter","rpmMin","rpmMax","rhoMin","rhoMax","maxOblique","sTorque","sOmega","cov","sModel","sI","sV"};
+inline constexpr double Params::* parPtrs[]={&Params::R,&Params::Ke,&Params::Kt,&Params::I0,&Params::floor,&Params::Tmin,&Params::Tmax,&Params::maxAccel,&Params::maxDI,&Params::maxGap,&Params::diameter,&Params::rpmMin,&Params::rpmMax,&Params::rhoMin,&Params::rhoMax,&Params::maxOblique,&Params::sTorque,&Params::sOmega,&Params::cov,&Params::sModel,&Params::sI,&Params::sV};
+inline constexpr const char* parUnits[]={"Ohm","V.s/rad","N.m/A","A","W","K","K","rad/s2","A/s","s","m","rpm","rpm","kg/m3","kg/m3","deg","N.m","rad/s","N.m.rad/s","N.m","A","V"};
+}

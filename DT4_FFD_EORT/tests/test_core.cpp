@@ -1,0 +1,4 @@
+#include "ffd.hpp"
+using namespace ffd;
+void require(bool b,const char* s){if(!b)throw std::runtime_error(s);}
+int main(){Config c;c.n={10,9,8};c.h={.2,.3,.4};c.open=false;c.wind={0,0,0};Solver a(c);a.advance(.1);require(a.diag.div<1e-12,"rest divergence");require(a.theta.a[0]==300,"thermal rest");for(int d=0;d<3;++d)a.forarray(a.u[d],[&](I q){if(!a.fixed(d,q))a.u[d](q)=std::sin(.5*q[0]+.7*q[1]+.3*q[2]+d);});a.project(.02);require(a.diag.maxdiv<1e-6,"projection divergence");require(std::abs(a.diag.net)<1e-9,"closed net flux");std::cout<<"projection div="<<a.diag.div<<" net="<<a.diag.net<<" residual="<<a.diag.res<<"\n";c.open=true;c.wind={.3,0,0};Solver b(c);b.advance(.1);require(std::abs(b.centre({3,3,3})[0]-.3)<1e-10,"uniform flow");require(b.diag.maxdiv<1e-8,"uniform mass");std::cout<<"uniform velocity preserved; t="<<b.t<<"\n";}

@@ -1,0 +1,205 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fmiModelDescription fmiVersion="2.0" modelName="AirDataTwin" guid="{e20657d8-efc9-4ea8-8840-27f7bb74d008}" description="Offline analytical air-data research; not field validated" version="0.1.0" variableNamingConvention="flat" numberOfEventIndicators="0">
+  <CoSimulation modelIdentifier="AirDataTwin" canHandleVariableCommunicationStepSize="true" canGetAndSetFMUstate="false" canSerializeFMUstate="false" />
+  <UnitDefinitions>
+    <Unit name="Pa">
+      <BaseUnit kg="1" m="-1" s="-2" />
+    </Unit>
+    <Unit name="K">
+      <BaseUnit K="1" />
+    </Unit>
+    <Unit name="kg/m3">
+      <BaseUnit kg="1" m="-3" />
+    </Unit>
+    <Unit name="m/s">
+      <BaseUnit m="1" s="-1" />
+    </Unit>
+    <Unit name="s">
+      <BaseUnit s="1" />
+    </Unit>
+    <Unit name="Pa2">
+      <BaseUnit kg="2" m="-2" s="-4" />
+    </Unit>
+    <Unit name="rho2">
+      <BaseUnit kg="2" m="-6" />
+    </Unit>
+    <Unit name="q_rho">
+      <BaseUnit kg="2" m="-4" s="-2" />
+    </Unit>
+    <Unit name="v2">
+      <BaseUnit m="2" s="-2" />
+    </Unit>
+    <Unit name="J/(kg.K)">
+      <BaseUnit m="2" s="-2" K="-1" />
+    </Unit>
+  </UnitDefinitions>
+  <ModelVariables>
+    <ScalarVariable name="sample_id" valueReference="1" causality="input" variability="continuous">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="airspeed_semantic" valueReference="2" causality="input" variability="continuous">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="sensor_quality" valueReference="3" causality="input" variability="continuous">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="pressure_diff_raw_Pa" valueReference="5" causality="input" variability="continuous">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="pressure_static_Pa" valueReference="6" causality="input" variability="continuous">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="air_temperature_K" valueReference="7" causality="input" variability="continuous">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="rho_prior_kg_m3" valueReference="8" causality="input" variability="continuous">
+      <Real unit="kg/m3" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="airspeed_reported_input_m_s" valueReference="9" causality="input" variability="continuous">
+      <Real unit="m/s" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="var_q" valueReference="10" causality="input" variability="continuous">
+      <Real unit="Pa2" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="var_rho" valueReference="11" causality="input" variability="continuous">
+      <Real unit="rho2" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="cov_q_or_v_rho" valueReference="12" causality="input" variability="continuous">
+      <Real start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="var_v" valueReference="13" causality="input" variability="continuous">
+      <Real unit="v2" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="reference_pressure_Pa" valueReference="14" causality="input" variability="continuous">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="profile" valueReference="20" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="pressure_scale" valueReference="21" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="pressure_offset_Pa" valueReference="22" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="rho_reference" valueReference="23" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="kg/m3" start="1.225" />
+    </ScalarVariable>
+    <ScalarVariable name="gas_constant" valueReference="24" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="J/(kg.K)" start="287.05" />
+    </ScalarVariable>
+    <ScalarVariable name="qmin" valueReference="25" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="qmax" valueReference="26" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="pmin" valueReference="27" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="pmax" valueReference="28" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="tmin" valueReference="29" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="tmax" valueReference="30" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="vmax" valueReference="31" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="pneumatic_tau_s" valueReference="32" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="min_unc_speed" valueReference="33" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0.5" />
+    </ScalarVariable>
+    <ScalarVariable name="ias_scale" valueReference="34" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ias_offset" valueReference="35" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="calibration_verified" valueReference="36" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="prior_allowed" valueReference="37" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="semantic_verified" valueReference="38" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="dynamic_pressure_cal_Pa" valueReference="40" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="air_density_kg_m3" valueReference="41" causality="output" variability="continuous" initial="calculated">
+      <Real unit="kg/m3" />
+    </ScalarVariable>
+    <ScalarVariable name="tas_est_m_s" valueReference="42" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="uncertainty_m_s" valueReference="43" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="airspeed_reported_m_s" valueReference="44" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="pneumatic_response_Pa" valueReference="45" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="static_pressure_Pa" valueReference="46" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="temperature_K" valueReference="47" causality="output" variability="continuous" initial="calculated">
+      <Real unit="K" />
+    </ScalarVariable>
+    <ScalarVariable name="tas_available" valueReference="48" causality="output" variability="continuous" initial="calculated">
+      <Real />
+    </ScalarVariable>
+    <ScalarVariable name="duplicate" valueReference="49" causality="output" variability="continuous" initial="calculated">
+      <Real />
+    </ScalarVariable>
+    <ScalarVariable name="density_source_code" valueReference="50" causality="output" variability="continuous" initial="calculated">
+      <Real />
+    </ScalarVariable>
+    <ScalarVariable name="pressure_available" valueReference="51" causality="output" variability="continuous" initial="calculated">
+      <Real />
+    </ScalarVariable>
+    <ScalarVariable name="uncertainty_available" valueReference="52" causality="output" variability="continuous" initial="calculated">
+      <Real />
+    </ScalarVariable>
+  </ModelVariables>
+  <ModelStructure>
+    <Outputs>
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="37" />
+      <Unknown index="38" />
+      <Unknown index="39" />
+      <Unknown index="40" />
+      <Unknown index="41" />
+      <Unknown index="42" />
+      <Unknown index="43" />
+      <Unknown index="44" />
+      <Unknown index="45" />
+    </Outputs>
+    <InitialUnknowns>
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="37" />
+      <Unknown index="38" />
+      <Unknown index="39" />
+      <Unknown index="40" />
+      <Unknown index="41" />
+      <Unknown index="42" />
+      <Unknown index="43" />
+      <Unknown index="44" />
+      <Unknown index="45" />
+    </InitialUnknowns>
+  </ModelStructure>
+</fmiModelDescription>

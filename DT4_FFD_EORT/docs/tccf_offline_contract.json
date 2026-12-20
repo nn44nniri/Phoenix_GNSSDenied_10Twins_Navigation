@@ -1,0 +1,51 @@
+{
+  "schema": "DT4-TCCF-offline-contract-draft-0.4",
+  "model_version": "DT4-research-partial-0.4.0",
+  "execution_scope": "offline research; no TDOC binding or flight control",
+  "inputs": [
+    {
+      "name": "geometry_ref",
+      "owner": "TerrainTwin",
+      "required": [
+        "hash",
+        "frame",
+        "datum",
+        "epoch",
+        "geometry_error"
+      ]
+    },
+    {
+      "name": "forcing_ref",
+      "owner": "MicroMet",
+      "required": [
+        "hash",
+        "frame",
+        "timestamp",
+        "unit",
+        "validity",
+        "uncertainty"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "field_ref",
+      "owner": "DT4",
+      "required": [
+        "field_hash",
+        "unit",
+        "frame",
+        "timestamp",
+        "source",
+        "quality",
+        "validity",
+        "uncertainty",
+        "reliability",
+        "provenance"
+      ]
+    }
+  ],
+  "lease_owner": "TDOC/L3.3",
+  "lease": null,
+  "runtime_binding": false
+}

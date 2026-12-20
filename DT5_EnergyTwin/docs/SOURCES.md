@@ -1,0 +1,12 @@
+# Source review and provenance
+
+- DT5 formalism v1.0.0, 2026-12-03: https://docs.google.com/document/d/1-0ZF7EMDDNvcAsK1FkuxU3L6YIf-HArf/edit — retrieved in full; E1–E6 and Appendix A.
+- Registry: https://docs.google.com/document/d/15oy6cRlhsxc5F6C5Qqm14FcYfKjphdRQ/edit — retrieved in full; R12, R13, R16, R31. All edges proposed.
+- DT6: https://docs.google.com/document/d/1fq_sv8p6MuzPGMdq0u_ZTLs7jpkGkwVK/edit — reviewed; battery and shaft boundary distinct.
+- DT9: https://docs.google.com/document/d/12MbfgTvBiIi0jeACwL5PFkmiZvJNFM-M/edit — retrieved, excerpts reviewed; no automatic health or quality claim.
+- Layer2/3 and TEP doc_v3 and WingMPET doc_v2 were retrieved but not exhaustively reviewed; no full TCCF or all architecture contracts audit.
+- Project FMI 2.0 confirmed from `climate_twin_v20260911_0922/modelDescription.xml`, first 12 lines.
+- GitHub directory listings inspected for all six linked datasets; climate forcing is ambient, DEM/CRP/SARG are spatial/context inputs, not DT5 battery calibration. No bulk download or exhaustive reading. No data from these used as temperature or calibration.
+- SITL source: https://github.com/nn44nniri/TDDT_phoenixdrone_navigation_GPSdenied/blob/main/TDOC_v20260911_2052/reports/online/runs/20261106_092359_103f0383/mission/ENERGY_HISTORY.csv ; source blob SHA `fac1055714dc6cd4a14e9730e1709f2e2e6d6086`. First 11 rows read via GitHub connector (lines 2–12), selected columns copied in `data/energy_history_excerpt.csv`. Full file is ~526 KB; runtime could not resolve raw.githubusercontent.com. Not full mission.
+- Source quality: https://github.com/nn44nniri/TDDT_phoenixdrone_navigation_GPSdenied/blob/main/TDOC_v20260911_2052/reports/online/runs/20261106_092359_103f0383/mission/ENERGY_DATA_QUALITY.json ; SHA `c7ea12577f7887004aeb5abfe2cc7b044323aa52`. SITL AP_BattMonitor, hardware_energy_measurement=false; energy_budget_certified=false; historical total reported 58.52064099613863 Wh; not reproduced here. WingMPET model energy is not DT6. No battery temperature, calibrated OCV, capacity, initial SOC, sensor health, independent source timestamp, auxiliary load or DT6 series located in this excerpt. `current_quality=1` and `voltage_quality=1` in normalized input signify parseable values only, not DT9 quality; diagnostic coverage uses cycle time and assumed 0.15 s gap, not evidence of independent fresh source samples. Source integral is same-source, not independent.
+- Bench synthetic values deliberately labeled numerical only; no claim of Phoenix parameters.

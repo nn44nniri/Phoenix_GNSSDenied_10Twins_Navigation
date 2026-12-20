@@ -1,0 +1,27 @@
+propulsion_twin run|report --case motor_bench|powertrain_replay [--config FILE] [--input CSV] [--out DIR]
+--from, --to (inclusive, input time units), --time-unit s|ms|min|h (input/selection), --step (expected input period seconds; reject mismatch), --save-every N (integer samples), --source LABEL, --esc-map CSV, --prop-map CSV
+report reads DIR/CASE/results.csv; --template FILE (default tools/report.html), --from/--to --time-unit; case trailing colon accepted.
+Parameters (key=value config or --key value):
+--Rm [Ohm]
+--Ke [V.s/rad]
+--Kt [N.m/A]
+--I0 [A]
+--floor [W]
+--Tmin [K]
+--Tmax [K]
+--maxAccel [rad/s2]
+--maxDI [A/s]
+--maxGap [s]
+--diameter [m]
+--rpmMin [rpm]
+--rpmMax [rpm]
+--rhoMin [kg/m3]
+--rhoMax [kg/m3]
+--maxOblique [deg]
+--sTorque [N.m]
+--sOmega [rad/s]
+--cov [N.m.rad/s]
+--sModel [N.m]
+--sI [A]
+--sV [V]
+--chains positive integer; --calibrated 0|1; --escCal 0|1; --propCal 0|1 (assert independently established calibration; supplied fixtures analytical only)

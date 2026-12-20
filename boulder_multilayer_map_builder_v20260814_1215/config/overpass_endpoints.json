@@ -1,0 +1,22 @@
+{
+  "description": "Public global-coverage Overpass endpoints for prototype source acquisition",
+  "reference": "https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances",
+  "verified_on": "2026-12-19",
+  "endpoints": [
+    {
+      "name": "Private.coffee global Overpass",
+      "url": "https://overpass.private.coffee/api",
+      "enabled": true
+    },
+    {
+      "name": "VK Maps global Overpass",
+      "url": "https://maps.vk.com/osm/tools/overpass/api",
+      "enabled": true
+    },
+    {
+      "name": "OpenStreetMap main Overpass pool",
+      "url": "https://overpass-api.de/api",
+      "enabled": true
+    }
+  ]
+}

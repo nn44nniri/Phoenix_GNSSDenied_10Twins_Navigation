@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="2.0" modelName="PropulsionTwin" guid="{9a933595-5c47-46b9-a66b-73bd3171c206}" generationTool="DT6 research C++" variableNamingConvention="flat" numberOfEventIndicators="0">
+<CoSimulation modelIdentifier="PropulsionTwin" canHandleVariableCommunicationStepSize="true" canGetAndSetFMUstate="false" canSerializeFMUstate="false" providesDirectionalDerivative="false"/>
+<UnitDefinitions>
+<Unit name="1"><BaseUnit /></Unit>
+<Unit name="A"><BaseUnit A="1"/></Unit>
+<Unit name="A/s"><BaseUnit A="1" s="-1"/></Unit>
+<Unit name="K"><BaseUnit K="1"/></Unit>
+<Unit name="N"><BaseUnit kg="1" m="1" s="-2"/></Unit>
+<Unit name="N.m"><BaseUnit kg="1" m="2" s="-2"/></Unit>
+<Unit name="N.m.rad/s"><BaseUnit kg="1" m="2" s="-3" rad="1"/></Unit>
+<Unit name="N.m/A"><BaseUnit kg="1" m="2" s="-2" A="-1"/></Unit>
+<Unit name="Ohm"><BaseUnit kg="1" m="2" s="-3" A="-2"/></Unit>
+<Unit name="V"><BaseUnit kg="1" m="2" s="-3" A="-1"/></Unit>
+<Unit name="V.s/rad"><BaseUnit kg="1" m="2" s="-2" A="-1" rad="-1"/></Unit>
+<Unit name="W"><BaseUnit kg="1" m="2" s="-3"/></Unit>
+<Unit name="Wh"><BaseUnit kg="1" m="2" s="-2" factor="3600"/></Unit>
+<Unit name="deg"><BaseUnit rad="1" factor="0.017453292519943295"/></Unit>
+<Unit name="kg/m3"><BaseUnit kg="1" m="-3"/></Unit>
+<Unit name="m"><BaseUnit m="1"/></Unit>
+<Unit name="m/s"><BaseUnit m="1" s="-1"/></Unit>
+<Unit name="rad/s"><BaseUnit rad="1" s="-1"/></Unit>
+<Unit name="rad/s2"><BaseUnit rad="1" s="-2"/></Unit>
+<Unit name="rpm"><BaseUnit s="-1" rad="1" factor="0.10471975511965977"/></Unit>
+<Unit name="s"><BaseUnit s="1"/></Unit>
+</UnitDefinitions>
+<ModelVariables>
+<ScalarVariable name="source_timestamp_s" valueReference="0" causality="input" variability="continuous"><Real unit="s" start="NaN"/></ScalarVariable>
+<ScalarVariable name="dc_bus_voltage_V" valueReference="1" causality="input" variability="continuous"><Real unit="V" start="NaN"/></ScalarVariable>
+<ScalarVariable name="dc_bus_current_A" valueReference="2" causality="input" variability="continuous"><Real unit="A" start="NaN"/></ScalarVariable>
+<ScalarVariable name="shaft_speed_rpm" valueReference="3" causality="input" variability="continuous"><Real unit="rpm" start="NaN"/></ScalarVariable>
+<ScalarVariable name="shaft_torque_Nm" valueReference="4" causality="input" variability="continuous"><Real unit="N.m" start="NaN"/></ScalarVariable>
+<ScalarVariable name="motor_temperature_K" valueReference="5" causality="input" variability="continuous"><Real unit="K" start="NaN"/></ScalarVariable>
+<ScalarVariable name="motor_current_A" valueReference="6" causality="input" variability="continuous"><Real unit="A" start="NaN"/></ScalarVariable>
+<ScalarVariable name="motor_voltage_V" valueReference="7" causality="input" variability="continuous"><Real unit="V" start="NaN"/></ScalarVariable>
+<ScalarVariable name="motor_power_independent_W" valueReference="8" causality="input" variability="continuous"><Real unit="W" start="NaN"/></ScalarVariable>
+<ScalarVariable name="axial_air_speed_m_s" valueReference="9" causality="input" variability="continuous"><Real unit="m/s" start="NaN"/></ScalarVariable>
+<ScalarVariable name="air_density_kg_m3" valueReference="10" causality="input" variability="continuous"><Real unit="kg/m3" start="NaN"/></ScalarVariable>
+<ScalarVariable name="oblique_deg" valueReference="11" causality="input" variability="continuous"><Real unit="deg" start="NaN"/></ScalarVariable>
+<ScalarVariable name="sensor_valid" valueReference="12" causality="input" variability="continuous"><Real unit="1" start="NaN"/></ScalarVariable>
+<ScalarVariable name="receive_timestamp_s" valueReference="13" causality="input" variability="continuous"><Real unit="s" start="NaN"/></ScalarVariable>
+<ScalarVariable name="auxiliary_power_W" valueReference="14" causality="input" variability="continuous"><Real unit="W" start="NaN"/></ScalarVariable>
+<ScalarVariable name="mechanical_demand_W" valueReference="15" causality="input" variability="continuous"><Real unit="W" start="NaN"/></ScalarVariable>
+<ScalarVariable name="shaft_speed_rad_s" valueReference="16" causality="input" variability="continuous"><Real unit="rad/s" start="NaN"/></ScalarVariable>
+<ScalarVariable name="dc_power_observed_W" valueReference="100" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="shaft_power_observed_W" valueReference="101" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="shaft_power_est_W" valueReference="102" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="shaft_torque_est_Nm" valueReference="103" causality="output" variability="continuous" initial="calculated"><Real unit="N.m"/></ScalarVariable>
+<ScalarVariable name="motor_voltage_est_V" valueReference="104" causality="output" variability="continuous" initial="calculated"><Real unit="V"/></ScalarVariable>
+<ScalarVariable name="efficiency_total" valueReference="105" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="efficiency_esc" valueReference="106" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="efficiency_motor" valueReference="107" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="efficiency_esc_pred" valueReference="108" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="loss_power_W" valueReference="109" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="loss_energy_Wh" valueReference="110" causality="output" variability="continuous" initial="calculated"><Real unit="Wh"/></ScalarVariable>
+<ScalarVariable name="torque_residual_Nm" valueReference="111" causality="output" variability="continuous" initial="calculated"><Real unit="N.m"/></ScalarVariable>
+<ScalarVariable name="shaft_power_observed_sigma_W" valueReference="112" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="shaft_power_est_sigma_W" valueReference="113" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="propeller_axial_force_est_N" valueReference="114" causality="output" variability="continuous" initial="calculated"><Real unit="N"/></ScalarVariable>
+<ScalarVariable name="propeller_shaft_power_est_W" valueReference="115" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="advance_ratio" valueReference="116" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="CT" valueReference="117" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="CP" valueReference="118" causality="output" variability="continuous" initial="calculated"><Real unit="1"/></ScalarVariable>
+<ScalarVariable name="dc_power_sigma_W" valueReference="119" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="loss_power_sigma_upper_W" valueReference="120" causality="output" variability="continuous" initial="calculated"><Real unit="W"/></ScalarVariable>
+<ScalarVariable name="voltage_residual_V" valueReference="121" causality="output" variability="continuous" initial="calculated"><Real unit="V"/></ScalarVariable>
+<ScalarVariable name="covered_duration_s" valueReference="122" causality="output" variability="continuous" initial="calculated"><Real unit="s"/></ScalarVariable>
+<ScalarVariable name="Rm" valueReference="200" causality="parameter" variability="fixed" initial="exact"><Real unit="Ohm" start="0.12"/></ScalarVariable>
+<ScalarVariable name="Ke" valueReference="201" causality="parameter" variability="fixed" initial="exact"><Real unit="V.s/rad" start="0.025"/></ScalarVariable>
+<ScalarVariable name="Kt" valueReference="202" causality="parameter" variability="fixed" initial="exact"><Real unit="N.m/A" start="0.025"/></ScalarVariable>
+<ScalarVariable name="I0" valueReference="203" causality="parameter" variability="fixed" initial="exact"><Real unit="A" start="0.5"/></ScalarVariable>
+<ScalarVariable name="floor" valueReference="204" causality="parameter" variability="fixed" initial="exact"><Real unit="W" start="1"/></ScalarVariable>
+<ScalarVariable name="Tmin" valueReference="205" causality="parameter" variability="fixed" initial="exact"><Real unit="K" start="280"/></ScalarVariable>
+<ScalarVariable name="Tmax" valueReference="206" causality="parameter" variability="fixed" initial="exact"><Real unit="K" start="340"/></ScalarVariable>
+<ScalarVariable name="maxAccel" valueReference="207" causality="parameter" variability="fixed" initial="exact"><Real unit="rad/s2" start="100"/></ScalarVariable>
+<ScalarVariable name="maxDI" valueReference="208" causality="parameter" variability="fixed" initial="exact"><Real unit="A/s" start="20"/></ScalarVariable>
+<ScalarVariable name="maxGap" valueReference="209" causality="parameter" variability="fixed" initial="exact"><Real unit="s" start="1"/></ScalarVariable>
+<ScalarVariable name="diameter" valueReference="210" causality="parameter" variability="fixed" initial="exact"><Real unit="m" start="0.25"/></ScalarVariable>
+<ScalarVariable name="rpmMin" valueReference="211" causality="parameter" variability="fixed" initial="exact"><Real unit="rpm" start="1000"/></ScalarVariable>
+<ScalarVariable name="rpmMax" valueReference="212" causality="parameter" variability="fixed" initial="exact"><Real unit="rpm" start="12000"/></ScalarVariable>
+<ScalarVariable name="rhoMin" valueReference="213" causality="parameter" variability="fixed" initial="exact"><Real unit="kg/m3" start="1"/></ScalarVariable>
+<ScalarVariable name="rhoMax" valueReference="214" causality="parameter" variability="fixed" initial="exact"><Real unit="kg/m3" start="1.4"/></ScalarVariable>
+<ScalarVariable name="maxOblique" valueReference="215" causality="parameter" variability="fixed" initial="exact"><Real unit="deg" start="0"/></ScalarVariable>
+<ScalarVariable name="sTorque" valueReference="216" causality="parameter" variability="fixed" initial="exact"><Real unit="N.m" start="0.02"/></ScalarVariable>
+<ScalarVariable name="sOmega" valueReference="217" causality="parameter" variability="fixed" initial="exact"><Real unit="rad/s" start="2"/></ScalarVariable>
+<ScalarVariable name="cov" valueReference="218" causality="parameter" variability="fixed" initial="exact"><Real unit="N.m.rad/s" start="0"/></ScalarVariable>
+<ScalarVariable name="sModel" valueReference="219" causality="parameter" variability="fixed" initial="exact"><Real unit="N.m" start="0.03"/></ScalarVariable>
+<ScalarVariable name="sI" valueReference="220" causality="parameter" variability="fixed" initial="exact"><Real unit="A" start="0.1"/></ScalarVariable>
+<ScalarVariable name="sV" valueReference="221" causality="parameter" variability="fixed" initial="exact"><Real unit="V" start="0.1"/></ScalarVariable>
+<ScalarVariable name="chains" valueReference="300" causality="parameter" variability="fixed" initial="exact"><Integer start="1"/></ScalarVariable>
+<ScalarVariable name="calibrated" valueReference="301" causality="parameter" variability="fixed" initial="exact"><Boolean start="false"/></ScalarVariable>
+<ScalarVariable name="escCal" valueReference="302" causality="parameter" variability="fixed" initial="exact"><Boolean start="false"/></ScalarVariable>
+<ScalarVariable name="propCal" valueReference="303" causality="parameter" variability="fixed" initial="exact"><Boolean start="false"/></ScalarVariable>
+<ScalarVariable name="escMapPath" valueReference="304" causality="parameter" variability="fixed" initial="exact"><String start=""/></ScalarVariable>
+<ScalarVariable name="propMapPath" valueReference="305" causality="parameter" variability="fixed" initial="exact"><String start=""/></ScalarVariable>
+<ScalarVariable name="regime" valueReference="310" causality="output" variability="discrete" initial="calculated"><Integer/></ScalarVariable>
+<ScalarVariable name="reason_bits" valueReference="311" causality="output" variability="discrete" initial="calculated"><Integer/></ScalarVariable>
+<ScalarVariable name="efficiency_source" valueReference="312" causality="output" variability="discrete" initial="calculated"><Integer/></ScalarVariable>
+</ModelVariables>
+<ModelStructure>
+<Outputs>
+<Unknown index="18"/>
+<Unknown index="19"/>
+<Unknown index="20"/>
+<Unknown index="21"/>
+<Unknown index="22"/>
+<Unknown index="23"/>
+<Unknown index="24"/>
+<Unknown index="25"/>
+<Unknown index="26"/>
+<Unknown index="27"/>
+<Unknown index="28"/>
+<Unknown index="29"/>
+<Unknown index="30"/>
+<Unknown index="31"/>
+<Unknown index="32"/>
+<Unknown index="33"/>
+<Unknown index="34"/>
+<Unknown index="35"/>
+<Unknown index="36"/>
+<Unknown index="37"/>
+<Unknown index="38"/>
+<Unknown index="39"/>
+<Unknown index="40"/>
+<Unknown index="69"/>
+<Unknown index="70"/>
+<Unknown index="71"/>
+</Outputs>
+<InitialUnknowns>
+<Unknown index="18"/>
+<Unknown index="19"/>
+<Unknown index="20"/>
+<Unknown index="21"/>
+<Unknown index="22"/>
+<Unknown index="23"/>
+<Unknown index="24"/>
+<Unknown index="25"/>
+<Unknown index="26"/>
+<Unknown index="27"/>
+<Unknown index="28"/>
+<Unknown index="29"/>
+<Unknown index="30"/>
+<Unknown index="31"/>
+<Unknown index="32"/>
+<Unknown index="33"/>
+<Unknown index="34"/>
+<Unknown index="35"/>
+<Unknown index="36"/>
+<Unknown index="37"/>
+<Unknown index="38"/>
+<Unknown index="39"/>
+<Unknown index="40"/>
+<Unknown index="69"/>
+<Unknown index="70"/>
+<Unknown index="71"/>
+</InitialUnknowns>
+</ModelStructure>
+</fmiModelDescription>

@@ -1,0 +1,81 @@
+# Phoenix GNSS-Denied 10-Twin Navigation
+
+A source-only TDDT research bundle for the Phoenix VTOL navigation architecture.
+All ten twin source packages, TDOC, Layers 2–7, native FlightStack sources,
+vehicle/model definitions, schemas and relative source links are included.
+
+Clone the source repository with an account that has access:
+
+```bash
+git clone https://github.com/nn44nniri/Phoenix_GNSSDenied_10Twin_Navigation_v1.git
+cd Phoenix_GNSSDenied_10Twin_Navigation_v1
+```
+
+Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
+individual CLI commands. The complete verification command is:
+
+```bash
+./tddt workflow --dry-run
+./tddt workflow --reset-after
+```
+
+The sequence is reset, environment setup, reference-model construction, canonical
+and ten-twin compilation, FlightStack compilation, Python layer compilation,
+source downloads and dataset generation, resource packaging/prototype preparation,
+Offline training, and fresh Online guidance. Explicit compilation is closed before
+dataset acquisition. Resource packaging uses the accepted compiled libraries.
+
+`--reset-after` cleans generated state at completion or failure. To retain results
+for inspection, use `./tddt workflow`. Every normal workflow starts with a full
+reset. Stage logs and `RESULT.json` are stored outside the bundle under
+`../_validation/Phoenix_GNSSDenied_10Twin_Navigation_v1/`. Actual validation outcomes
+are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).
+
+Each accepted ten-twin build publishes a current FMU in each owner's `fmu/`
+directory, in addition to its immutable versioned artifact. The exact ten paths
+are listed in SETUP.md. Full reset removes these generated FMUs; stage 4 recreates
+them. `MISSION_ROUTE_3D.html` includes full top and both side projections, isolated
+takeoff/landing panels, and phase/DEM visibility controls.
+
+## Full reset
+
+```bash
+./tddt reset --dry-run
+./tddt reset
+```
+
+Reset requires only system Python 3 and removes downloaded/generated datasets,
+TEP, learned knowledge, all profiles' Offline/Online artifacts, compiled code,
+FMUs, virtual environments and reproducible nested FlightStack Git metadata.
+It preserves source edits, delivered configuration, source links and the bundle
+root's Git repository. Use version control to roll back source changes. Stop
+training/simulator processes before standalone reset; workflow cleanup uses the
+existing ownership-checked Native shutdown first.
+
+The existing TDOC launcher also supports:
+
+```bash
+./TDOC_v20260911_2052/scripts/tddt-tdoc reset --factory
+```
+
+The original hand-defined qLPV is supplied as source constants and generated with
+`./tddt prepare-reference-model`; no trained model NPZ is delivered. Source/model
+readiness and a completed guidance mission have separate recorded outcomes.
+
+## GitHub transfer
+
+After final cleanup:
+
+```bash
+git init
+python3 -B tools/stage_sources.py
+git status --short
+```
+
+The staging helper uses `BUNDLE_SOURCE_INVENTORY.json` so upstream ignore rules
+do not omit delivered source or licenses. Existing upstream licenses are retained.
+The workflow does not commit or publish a repository.
+
+All delivered Markdown content is English. Legacy `_FA` filenames remain stable
+for compatibility with existing links and configuration references. See
+[DOCUMENTATION_TRANSLATION.md](DOCUMENTATION_TRANSLATION.md) for translation scope.

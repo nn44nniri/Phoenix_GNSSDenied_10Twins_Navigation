@@ -1,0 +1,21 @@
+extends: ../tdoc.yaml
+tdoc:
+  realtime:
+    # Long GNSS-denied integration amplifies uncertainty in a short-window
+    # gyro mean. Measure a longer DISARMED window; do not force a zero bias.
+    stationary_calibration_s: 300.0
+    # HIGHRES_IMU is already sensor-offset corrected. Do not subtract a second
+    # residual estimate unless its one-second batch statistics support it.
+    additional_gyro_bias_policy: statistically_supported_residual
+    gyro_residual_support_sigma: 3.0
+architecture:
+  profile: dec_tddt_10twin
+  twin_ids: [DT1, DT2, DT3, DT4, DT5, DT6, DT7, DT8, DT9, DT10]
+  mode: prototype
+  registry: configs/dec_registry.json
+  qualification: NOT_RUN
+  # Optional calibrated products stay unknown. Existing source parameters and
+  # simulated measurements support the minimal prototype assessment path.
+  experiment_manifest: null
+  command_influence: false
+  prior_scope: independent_model_training

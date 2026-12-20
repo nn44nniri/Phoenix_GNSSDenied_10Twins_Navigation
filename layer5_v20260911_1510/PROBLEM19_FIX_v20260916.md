@@ -1,0 +1,3 @@
+# Problem 19 fix — non-zero qLPV correction readiness
+
+Layer5 now accepts PT_LIB commissioning-v2 effective-SITL servo/ESC identification, preserves its simulation-only scope, and constructs a calibrated 4-state actuator-local qLPV realization bound to the exact Phoenix profile and airframe hash. State order is `[delta_L_error_rad, delta_R_error_rad, motor_L_error_norm, motor_R_error_norm]`. Mixer and ESC gains are measured by PT_LIB; source-identified Phoenix motor time constants remain the motor dynamic prior. Direct PWM remains prohibited and candidate-specific chance/PSF/RTA/Governance gates remain mandatory. Legacy v1 certificates cannot enable this model.

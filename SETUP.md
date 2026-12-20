@@ -1,0 +1,407 @@
+# Phoenix GNSS-Denied 10-Twin Navigation: complete setup
+
+This guide starts from the source-only `Phoenix_GNSSDenied_10Twin_Navigation_v1`
+bundle. Run commands from its root. The experiment profile is
+`dec_tddt_10twin`; Online launches a fresh ArduPilot/JSBSim SITL mission.
+
+## One command for the complete sequence
+
+```bash
+cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twin_Navigation_v1
+
+# Display the execution order without deleting, installing or downloading:
+./tddt workflow --dry-run
+
+# Start from a full reset; retain results for inspection:
+./tddt workflow
+
+# Verification run: perform the same sequence and reset again at the end:
+./tddt workflow --reset-after
+```
+
+**A normal workflow starts by deleting this bundle's existing generated state.**
+The order is enforced as follows:
+
+| Order | Stage | Work performed |
+|---|---|---|
+| 1 | `reset` | Remove datasets, all profiles' training/execution state, binaries, FMUs and environments |
+| 2 | `bootstrap` | Create the local Python environment, install requirements and run `pip check` |
+| 3 | `reference` | Materialize the original source-defined Layer4 reference qLPV |
+| 4 | `twins` | Compile canonical baseline FMUs and all DT1–DT10 profile FMUs; run available CTest, XSD and independent FMI load checks |
+| 5 | `flightstack` | Compile ArduPlane SITL and JSBSim; install and check native controller, adapter and map dependencies |
+| 6 | `layers` | Compile first-party Python components, scripts and tests to bytecode; verify bundle-local layer imports |
+| 7 | `datasets` | Download official environmental sources and generate map/CRP/TEP/SARG/climate products using the precompiled FMUs |
+| 8 | `prototype` | Package fresh resources into the existing compiled profile libraries and construct the prototype products |
+| 9 | `offline` | Complete a fresh, independent model-based ten-twin training episode and validate its knowledge handoff |
+| 10 | `online` | Run one fresh native guidance mission using that handoff and generate independent Online reports |
+
+**All explicit compilation finishes before stage 7.** The dataset stage uses
+`--reuse-built-fmus`. The prototype stage only packages resources: it verifies
+that each compiled library matches the accepted build and rejects source/config
+changes other than generated TEP/validation resources and climate-forcing pointers. It does not invoke CMake,
+Make or a C/C++ compiler. The profile build, Native build, Python compilation
+and shared preparation entry points enforce the workflow's compilation gate.
+The bootstrap obtains software dependencies before the environmental
+and mission dataset acquisition boundary.
+
+A failed stage stops dependent stages and produces a nonzero exit code. With
+`--reset-after`, final cleanup also runs after failure. Before that cleanup, the
+existing ownership-checked lifecycle closes any recorded Native session owned
+by this bundle. Logs remain outside the source tree:
+
+```text
+../_validation/Phoenix_GNSSDenied_10Twin_Navigation_v1/<Toronto-time>_<PID>/
+    RESULT.json
+    reset.log
+    bootstrap.log
+    reference.log
+    twins.log
+    flightstack.log
+    layers.log
+    datasets.log
+    prototype.log
+    offline.log
+    online.log
+    final_reset.log
+```
+
+Only executed stages have log files. A custom log directory must be a new path
+outside the bundle:
+
+```bash
+./tddt workflow --reset-after --logs-dir /absolute/path/to/new-validation-directory
+```
+
+## Machine prerequisites
+
+The source-build workflow targets Linux; this bundle's Native setup is tested on
+Debian 13 with Python 3.13. The machine needs Python with venv support, Git,
+CMake, Make, a C/C++ compiler, pkg-config, zip/unzip, GDAL and Expat development
+libraries, system wxPython, xterm and the X11 screenshot utilities. An administrator
+can install the system prerequisites once:
+
+```bash
+sudo apt-get update
+sudo apt-get install build-essential cmake make git pkg-config zip unzip \
+  python3-dev python3-venv python3-wxgtk4.0 libexpat1-dev libgdal-dev \
+  zlib1g-dev xterm ccache x11-utils imagemagick
+```
+
+The normal workflow installs Python packages into bundle-local environments. It
+does not change the user's shell configuration or install operating-system
+packages. `requirements-tested.txt` and `tools/requirements-native-tested.txt`
+record the resolved Python package versions used during validation.
+
+Internet access is required for Python packages and the environmental sources.
+Online needs an accessible graphical session with `DISPLAY` or
+`WAYLAND_DISPLAY`: the GUI, Native terminals and MAVProxy map/console are checked
+at startup. ArduPilot, JSBSim, Phoenix model and Environment Adapter sources are
+already included. The recommended build consumes those sources directly and
+does not require the old external installation archives.
+
+## Individual commands, in execution order
+
+The following are the stage commands called by `tools/workflow_steps.sh`. Each
+stage establishes its own process-local environment and uses this bundle's
+source trees. Inherited package addresses or interpreters from the old bundle
+are not used by the workflow runner.
+
+### 1. Full reset
+
+```bash
+./tddt reset --dry-run
+./tddt reset
+```
+
+This removes downloaded/generated datasets, TEP, learned models, KStore/SETD,
+handoffs, Offline/Online reports and recordings, build products, compiled
+libraries, FMUs, virtual environments and reproducible nested FlightStack Git
+metadata. Source files, delivered configuration, relative source links and the
+bundle root's Git repository are preserved. Reset does not roll back source
+edits or restore deleted source files. Stop training/simulator processes before
+calling the standalone reset directly.
+
+The TDOC launcher provides the same full-reset operation without requiring
+installed dependencies:
+
+```bash
+./TDOC_v20260911_2052/scripts/tddt-tdoc reset --factory
+```
+
+### 2. Bootstrap
+
+```bash
+bash tools/workflow_steps.sh bootstrap
+```
+
+This creates `.venv`, installs the pinned requirements when available and runs
+`pip check`. For subsequent interactive commands, load the environment explicitly:
+
+```bash
+unset PYTHON PYTHONPATH TDDT_PROFILE
+source TDOC_v20260911_2052/configs/environment_fixed.sh
+```
+
+### 3. Source-defined reference model
+
+```bash
+bash tools/workflow_steps.sh reference
+# Equivalent: ./tddt prepare-reference-model
+```
+
+The original hand-defined qLPV constants are supplied as source code. This step
+creates the NPZ and metadata required by Layer4 and refuses to overwrite an
+existing model. It performs no training and restores no learned POD/Pareto products.
+
+### 4. Compile all ten twins and the baseline builder inputs
+
+```bash
+bash tools/workflow_steps.sh twins
+```
+
+Internally this runs the canonical Layer2/Climate source build scripts, then:
+
+```bash
+./tddt --profile dec_tddt_10twin dec-build
+```
+
+The canonical FMUs are inputs to the shared TEP/data builders. Profile FMUs are
+separate versioned products. CMake builds DT1–DT10; available package CTests,
+FMI XML/XSD validation and independent FMPy instantiate/free checks are run.
+Packages without CTest definitions report `NOT_RUN` for that check. Successful
+FMU construction alone does not establish mission qualification.
+
+After an accepted build, each twin also exposes an independent, current FMU copy
+in its own `fmu/` directory. Versioned artifacts and hashes remain under
+`fmus/profiles/dec_tddt_10twin/<build-id>/`; the canonical copy does not modify
+those immutable receipts when a legacy build script writes its own output.
+
+| Twin directory | Current FMU |
+|---|---|
+| `DT1_MESA_NAV` | `fmu/MESA_NAV.fmu` |
+| `DT2_WingMPET` | `fmu/WingMPET.fmu` |
+| `DT3_MicroMet` | `fmu/MicroMetTwin.fmu` |
+| `DT4_FFD_EORT` | `fmu/FFD_EORT.fmu` |
+| `DT5_EnergyTwin` | `fmu/EnergyTwin.fmu` |
+| `DT6_PropulsionTwin` | `fmu/PropulsionTwin.fmu` |
+| `DT7_TerrainTwin` | `fmu/TerrainTwin.fmu` |
+| `DT8_AirDataTwin` | `fmu/AirDataTwin.fmu` |
+| `DT9_SensorHealthTwin` | `fmu/SensorHealthTwin.fmu` |
+| `DT10_LandingTwin` | `fmu/LandingTwin.fmu` |
+
+The resource-packaging stage refreshes these copies from the accepted FMUs.
+Full reset deliberately removes both current and versioned FMUs. Their absence
+in the final source-only delivery is expected; stage 4 recreates all ten.
+
+### 5. Compile FlightStack and prepare Native dependencies
+
+```bash
+bash tools/workflow_steps.sh flightstack
+```
+
+This builds the delivered ArduPlane SITL and JSBSim sources and creates the
+Native Python and Environment Adapter environments. It checks map dependencies
+and installs the Phoenix presentation assets. Only the required system wxPython
+package is exposed to the otherwise local Native environment. The local source
+snapshot used to provide ArduPilot's Git build identity records its upstream
+revision in `SOURCE_EXPORTS.json`; full reset removes that nested build metadata.
+The default build concurrency is four. After Waf succeeds, the build records a
+resettable local executable receipt in ArduPilot's build directory. Sender-source
+pins remain checked; the receipt binds the locally produced binary instead of
+requiring the hash of an executable built on another machine. It grants no
+remote attestation or flight qualification.
+
+### 6. Compile Python layers and supporting components
+
+```bash
+bash tools/workflow_steps.sh layers
+```
+
+Python sources in TDOC, the layer packages, all ten twins, unit conversion, map
+and SARG builders, tools, presentation helpers, and first-party Native adapter,
+controller and model helpers are compiled into
+`build/python_layers/`. Imports of TDOC, Layers 3–7, Layer2 and the unit adapter
+must resolve inside this bundle. These are syntax/import checks; dataset-dependent
+readiness is evaluated after preparation. All bytecode is removed by full reset.
+
+### 7. Download sources and construct datasets
+
+```bash
+bash tools/workflow_steps.sh datasets
+```
+
+The stage first obtains complete official NOAA EMAG2 rasters using verified,
+bounded HTTP byte ranges where supported. The canonical downloader remains the
+fallback. The complete files, sizes and hashes are recorded; no replacement
+measurements or synthetic environmental inputs are created.
+
+It then invokes the existing shared preparation pipeline:
+
+```bash
+cd TDOC_v20260911_2052
+"$PYTHON" scripts/prepare_all.py --no-install --reuse-built-fmus --climate-hours 24 \
+  --historical-start 2024-05-20 --historical-end 2025-05-20
+cd ..
+```
+
+This downloads or validates OSM, complete Copernicus DEM tiles, historical
+climate and magnetic sources, then produces the map, CRP, TEP, SARG and a current
+24-hour climate-forcing product. It then evaluates the precompiled MicroMet FMU
+on the actual region/DEM/forecast with a 500 m horizontal grid and explicit
+0/100/500/900 m AGL levels, including takeoff/landing support, to construct
+its spatial grid and runs the
+production Climate TEP builder and records its held-out metrics. These statistical
+quality results are advisory for the prototype; failure to build or load the FMU
+and unreadable required inputs remain execution errors. No research metric is
+converted into a controller or flight certificate. The canonical FMUs must already exist; no FMU
+compilation occurs here. Source/provider failures are reported without inventing
+missing data. Overpass failover bounds the entire per-server attempt, including
+OSMnx retry waits, before trying the next configured provider. The provider
+pool is in `boulder_multilayer_map_builder_v20260814_1215/config/overpass_endpoints.json`,
+using global-coverage endpoints from the [OpenStreetMap public instance list](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances). Full historical source acquisition can take substantial time.
+
+This shared preparation command runs without `--profile`: the independent
+profile's existing preparation mode only validates cached shared inputs. Starting
+from an empty distribution does not use `--no-build` or
+`--reuse-downloaded-datasets`. The one-command prototype uses one representative year of real historical
+weather (2024-05-20 through 2025-05-20), covering all seasons. It does not require
+the older fifteen-year archive to demonstrate the workflow. To obtain that full
+archive, use the same preparation command with `--historical-start 2010-05-20`
+and `--historical-end 2025-05-20` after compilation, before Offline training.
+
+### 8. Finalize resources and prepare prototype products
+
+```bash
+bash tools/workflow_steps.sh prototype
+```
+
+`tools/package_profile_resources.py` binds the freshly generated TEP/resources
+into the precompiled profile FMUs, validates XML/XSD, independently loads the
+FMUs and updates the versioned artifact pointer. Previously executed compilation
+and CTest evidence retains its original provenance. No compiler is called.
+
+The stage then runs:
+
+```bash
+./tddt --profile dec_tddt_10twin dec-prepare-prototype
+```
+
+The precompiled terrain importer/field solver consume the real DEM and climate
+forcing to construct the prototype's required products.
+
+### 9. Independent Offline training
+
+```bash
+bash tools/workflow_steps.sh offline
+```
+
+The underlying command is:
+
+```bash
+TDOC_v20260911_2052/scripts/run_training_workflows.sh \
+  --profile dec_tddt_10twin --offline --offline-driver dec-model --terrain-grid-n 6
+```
+
+This runs the complete model scenario and produces fresh SS/SETD and a validated
+handoff. It does not train from a previous Native mission or recorded Online
+sensor stream. `--terrain-grid-n 6` controls report sampling; it does not replace
+mission completion or weaken an acceptance gate. This is model-based research
+training, separate from sensor-estimator and flight-control validation. A complete
+independent model episode may have no learned Native pilot-command policy. This
+absence is recorded explicitly; it creates no command or control authority.
+Startup still verifies the SETD/handoff identity, and Online retains its own
+current-state, controller, prediction and execution gates.
+
+### 10. Fresh Online guidance
+
+```bash
+bash tools/workflow_steps.sh online
+```
+
+The underlying reporting wrapper is:
+
+```bash
+export TDDT_PROFILE=dec_tddt_10twin
+cd TDOC_v20260911_2052
+"$PYTHON" scripts/run_online_with_reports.py --profile dec_tddt_10twin
+```
+
+It invokes the canonical `nav-online --reuse-existing-offline-knowledge
+--online-episodes 1 --online-max-cycles-per-episode-auto` path and produces
+independent Online reports. For this realtime prototype, the mission objectives
+come from the current profile's freshly generated Offline model reference. They
+are converted from local north/east/height into the surveyed mission frame;
+known origin/DEM geometry initializes navigation. Model-only output is not treated
+as recorded on-ground or flight-control evidence. No legacy unprofiled mission
+report is required. GNSS remains disabled in the Native profile;
+simulator truth is retained for independent evaluation and is not a MESA
+navigation observation. The normal GUI/FCU freshness, prediction, safety,
+execution and feedback gates remain active. Opening windows or reaching ARM
+alone is not a completed guidance mission.
+
+`MISSION_ROUTE_3D.html` includes the complete East/North, East/MSL and North/MSL
+projections, plus separate takeoff and landing panels with every recorded sample.
+The 3D view retains phase-boundary edges and raw MSL coordinates. Its controls
+can hide the DEM, isolate each phase or switch between visible vertical extent
+and physical aspect ratio. Missing phases are reported rather than fabricated.
+
+**Do not reset, refresh forcing, modify source/configuration or rebuild anything
+between accepted Offline training and Online.** The handoff is bound to the
+exact model, artifacts, data and source identity.
+
+To validate the generated route page in Firefox and export its full/isolated
+orthographic panels as PNG and SVG, run this before cleanup (or against a
+separately preserved report snapshot). Firefox must be available on `PATH`.
+
+```bash
+python3 -B TDOC_v20260911_2052/scripts/validate_dec_report_browser.py \
+  /absolute/path/to/the/generated/mission \
+  --route-only --output /absolute/path/to/new-external-browser-validation
+```
+
+The browser test checks every recorded cycle, all three 2D projections and the
+recorded takeoff/landing sample counts. A completed model route and its graphics
+do not establish Native control readiness.
+
+## Resume, inspect and clean
+
+The runner stops at the first failed stage. After addressing its cause, resume
+only when the earlier products remain valid:
+
+```bash
+./tddt workflow --from datasets
+```
+
+This skips the initial reset. To run only a prefix:
+
+```bash
+./tddt workflow --through layers
+```
+
+`--reset-after` removes the products needed for a later resume, so a subsequent
+run must start from a fresh preparation. `RESULT.json` distinguishes actual
+success, failure and blocked stages. `--help` and `--dry-run` do not count as
+successful build, training or guidance tests.
+
+For final cleanup after a run that retained its results, return to the bundle root.
+The reset stage first closes any recorded Native session owned by this bundle:
+
+```bash
+./tddt workflow --from reset --through reset
+./tddt reset --dry-run
+python3 -B tools/test_reset_bundle.py
+```
+
+The final dry-run must report zero deletion targets. The delivery inventory and
+SHA256 hashes are in `BUNDLE_SOURCE_INVENTORY.json`. To prepare a local Git index:
+
+```bash
+git init
+python3 -B tools/stage_sources.py
+git status --short
+```
+
+The staging helper includes delivered sources/licenses hidden by upstream ignore
+rules. This workflow does not commit or push. External validation logs are outside
+the transferable bundle. The actual test results and final cleanup verification
+are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).

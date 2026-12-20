@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+TDDT_BUNDLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "${1:-}" == workflow ]]; then
+    shift
+    exec python3 -B "$TDDT_BUNDLE_DIR/tools/run_full_workflow.py" "$@"
+fi
+if [[ "${1:-}" == reset ]]; then
+    shift
+    exec python3 -B "$TDDT_BUNDLE_DIR/tools/reset_bundle.py" "$@"
+fi
+if [[ "${1:-}" == prepare-reference-model ]]; then
+    shift
+    [[ $# == 0 ]] || { printf 'Usage: ./tddt prepare-reference-model\n' >&2; exit 2; }
+    source "$TDDT_BUNDLE_DIR/TDOC_v20260911_2052/configs/environment.sh"
+    exec "${PYTHON:-python3}" -B "$TDDT_BUNDLE_DIR/layer4_v20260907_0608/scripts/build_reference_qlpv.py"
+fi
+if [[ "${1:-}" == --help || $# == 0 ]]; then
+    printf 'Usage: ./tddt reset [--dry-run]\n       ./tddt workflow [--dry-run] [--reset-after]\n       ./tddt prepare-reference-model\n       ./tddt <TDOC arguments>\n\nworkflow starts with a full reset and runs the complete ten-twin build/data/Offline/Online sequence.\nreset deletes all generated data, compiled outputs and virtual environments.\nStop training and simulator processes before resetting.\nOther commands use the existing TDOC CLI.\n'
+    exit 0
+fi
+cd "$TDDT_BUNDLE_DIR/TDOC_v20260911_2052"
+exec ./scripts/tddt-tdoc "$@"

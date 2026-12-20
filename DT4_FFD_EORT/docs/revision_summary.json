@@ -1,0 +1,15 @@
+{
+  "version": "0.4.0",
+  "previous_archive": "ffd_eort_20261205_1735.tar.gz",
+  "numerical_equation_status": {
+    "PARTIAL": 29,
+    "IMPLEMENTED_NUMERICAL": 22,
+    "EXTERNAL_SHARED": 2,
+    "EXTERNAL_OWNER": 1
+  },
+  "verified_report_frames": 31,
+  "original_fields_preserved": 36,
+  "total_fields": 49,
+  "ctest": "9/9 passed",
+  "scope": "research numerical only; no experimental validation, no ARM64 build, no live TDOC binding"
+}

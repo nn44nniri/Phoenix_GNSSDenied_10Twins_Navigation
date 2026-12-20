@@ -1,0 +1,207 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fmiModelDescription fmiVersion="2.0" modelName="SensorHealthTwin" guid="{9d9a271a-8f33-49d9-bd09-202612080001}" generationTool="DT9 CMake" variableNamingConvention="flat" numberOfEventIndicators="0" version="1.0.0">
+  <CoSimulation modelIdentifier="SensorHealthTwin" canHandleVariableCommunicationStepSize="true" canGetAndSetFMUstate="false" canSerializeFMUstate="false" providesDirectionalDerivative="false" />
+  <UnitDefinitions>
+    <Unit name="s">
+      <BaseUnit s="1" />
+    </Unit>
+    <Unit name="Pa">
+      <BaseUnit kg="1" m="-1" s="-2" />
+    </Unit>
+    <Unit name="Pa2">
+      <BaseUnit kg="2" m="-2" s="-4" />
+    </Unit>
+    <Unit name="1">
+      <BaseUnit />
+    </Unit>
+  </UnitDefinitions>
+  <DefaultExperiment startTime="0" stepSize="0.02" />
+  <ModelVariables>
+    <ScalarVariable name="measurement" valueReference="0" causality="input" variability="continuous">
+      <Real start="NaN" unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="reference" valueReference="1" causality="input" variability="continuous">
+      <Real start="NaN" unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="source_timestamp" valueReference="2" causality="input" variability="continuous">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="receive_timestamp" valueReference="3" causality="input" variability="continuous">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="now" valueReference="4" causality="input" variability="continuous">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="reference_timestamp" valueReference="5" causality="input" variability="continuous">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="lo" valueReference="6" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="hi" valueReference="7" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="max_age" valueReference="8" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="max_receive_age" valueReference="9" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="var_y" valueReference="10" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="Pa2" />
+    </ScalarVariable>
+    <ScalarVariable name="var_ref" valueReference="11" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="Pa2" />
+    </ScalarVariable>
+    <ScalarVariable name="cov" valueReference="12" causality="parameter" variability="fixed" initial="exact">
+      <Real start="NaN" unit="Pa2" />
+    </ScalarVariable>
+    <ScalarVariable name="k" valueReference="13" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0.5" unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="h" valueReference="14" causality="parameter" variability="fixed" initial="exact">
+      <Real start="8" unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="lambda" valueReference="15" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0.2" unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="ewma_h" valueReference="16" causality="parameter" variability="fixed" initial="exact">
+      <Real start="1.5" unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="bias0" valueReference="17" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="bias_walk" valueReference="18" causality="parameter" variability="fixed" initial="exact">
+      <Real start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="residual" valueReference="30" causality="output" variability="discrete" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="residual_variance" valueReference="31" causality="output" variability="discrete" initial="calculated">
+      <Real unit="Pa2" />
+    </ScalarVariable>
+    <ScalarVariable name="normalized_residual" valueReference="32" causality="output" variability="discrete" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="cusum_positive" valueReference="33" causality="output" variability="discrete" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="cusum_negative" valueReference="34" causality="output" variability="discrete" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="ewma" valueReference="35" causality="output" variability="discrete" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="age" valueReference="36" causality="output" variability="discrete" initial="calculated">
+      <Real unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="receive_age" valueReference="37" causality="output" variability="discrete" initial="calculated">
+      <Real unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="sample_id" valueReference="40" causality="input" variability="discrete">
+      <Integer start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="regime" valueReference="41" causality="input" variability="discrete">
+      <Integer start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="calibration" valueReference="42" causality="input" variability="discrete">
+      <Integer start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="status" valueReference="43" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="range_valid" valueReference="44" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="freshness_valid" valueReference="45" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="change_alert" valueReference="46" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="evidence_count" valueReference="47" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="local_count" valueReference="48" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="present" valueReference="50" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="aligned" valueReference="51" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="reference_independent" valueReference="52" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="frame_ok" valueReference="53" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="saturated" valueReference="54" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="reference_lineage" valueReference="55" causality="input" variability="discrete">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="use_ewma" valueReference="56" causality="parameter" variability="fixed" initial="exact">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="calibrated" valueReference="57" causality="parameter" variability="fixed" initial="exact">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="unique" valueReference="58" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="reset" valueReference="59" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="health_reason" valueReference="60" causality="output" variability="discrete" initial="calculated">
+      <String />
+    </ScalarVariable>
+    <ScalarVariable name="health_status" valueReference="61" causality="output" variability="discrete" initial="calculated">
+      <String />
+    </ScalarVariable>
+  </ModelVariables>
+  <ModelStructure>
+    <Outputs>
+      <Unknown index="20" />
+      <Unknown index="21" />
+      <Unknown index="22" />
+      <Unknown index="23" />
+      <Unknown index="24" />
+      <Unknown index="25" />
+      <Unknown index="26" />
+      <Unknown index="27" />
+      <Unknown index="31" />
+      <Unknown index="32" />
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="45" />
+      <Unknown index="46" />
+      <Unknown index="47" />
+      <Unknown index="48" />
+    </Outputs>
+    <InitialUnknowns>
+      <Unknown index="20" />
+      <Unknown index="21" />
+      <Unknown index="22" />
+      <Unknown index="23" />
+      <Unknown index="24" />
+      <Unknown index="25" />
+      <Unknown index="26" />
+      <Unknown index="27" />
+      <Unknown index="31" />
+      <Unknown index="32" />
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="45" />
+      <Unknown index="46" />
+      <Unknown index="47" />
+      <Unknown index="48" />
+    </InitialUnknowns>
+  </ModelStructure>
+</fmiModelDescription>

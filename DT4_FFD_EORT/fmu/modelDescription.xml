@@ -1,0 +1,413 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fmiModelDescription fmiVersion="2.0" modelName="FFD_EORT" guid="{e0346b34-4986-427e-910d-c6a4e9eb9ba4}" generationTool="FFD-EORT research 0.5.0" variableNamingConvention="flat" numberOfEventIndicators="0">
+  <CoSimulation modelIdentifier="FFD_EORT" canHandleVariableCommunicationStepSize="true" canNotUseMemoryManagementFunctions="true" needsExecutionTool="false" />
+  <UnitDefinitions>
+    <Unit name="m">
+      <BaseUnit m="1" />
+    </Unit>
+    <Unit name="s">
+      <BaseUnit s="1" />
+    </Unit>
+    <Unit name="m/s">
+      <BaseUnit m="1" s="-1" />
+    </Unit>
+    <Unit name="m2/s">
+      <BaseUnit m="2" s="-1" />
+    </Unit>
+    <Unit name="K">
+      <BaseUnit K="1" />
+    </Unit>
+    <Unit name="K/m">
+      <BaseUnit K="1" m="-1" />
+    </Unit>
+    <Unit name="K/s">
+      <BaseUnit K="1" s="-1" />
+    </Unit>
+    <Unit name="kg/m3">
+      <BaseUnit kg="1" m="-3" />
+    </Unit>
+    <Unit name="m2/s2">
+      <BaseUnit m="2" s="-2" />
+    </Unit>
+    <Unit name="1/s">
+      <BaseUnit s="-1" />
+    </Unit>
+    <Unit name="1/s2">
+      <BaseUnit s="-2" />
+    </Unit>
+    <Unit name="m3/s">
+      <BaseUnit m="3" s="-1" />
+    </Unit>
+    <Unit name="ms">
+      <BaseUnit s="1" factor="0.001" />
+    </Unit>
+    <Unit name="Pa">
+      <BaseUnit kg="1" m="-1" s="-2" />
+    </Unit>
+    <Unit name="W/m2">
+      <BaseUnit kg="1" s="-3" />
+    </Unit>
+    <Unit name="1">
+      <BaseUnit />
+    </Unit>
+    <Unit name="m/s2">
+      <BaseUnit m="1" s="-2" />
+    </Unit>
+    <Unit name="%">
+      <BaseUnit factor="0.01" />
+    </Unit>
+  </UnitDefinitions>
+  <DefaultExperiment startTime="0" stopTime="0.1" stepSize="0.02" />
+  <ModelVariables>
+    <ScalarVariable name="wind_x" valueReference="1" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0.8" />
+    </ScalarVariable>
+    <ScalarVariable name="dt_max" valueReference="2" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="s" start="0.02" />
+    </ScalarVariable>
+    <ScalarVariable name="nu" valueReference="3" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m2/s" start="1.5e-05" />
+    </ScalarVariable>
+    <ScalarVariable name="kappa" valueReference="4" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m2/s" start="2.1e-05" />
+    </ScalarVariable>
+    <ScalarVariable name="theta0" valueReference="5" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="300" />
+    </ScalarVariable>
+    <ScalarVariable name="dx" valueReference="6" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0.05" />
+    </ScalarVariable>
+    <ScalarVariable name="dy" valueReference="7" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0.05" />
+    </ScalarVariable>
+    <ScalarVariable name="dz" valueReference="8" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0.05" />
+    </ScalarVariable>
+    <ScalarVariable name="theta_gradient" valueReference="9" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K/m" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="heat" valueReference="10" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="rho" valueReference="11" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="kg/m3" start="1.2" />
+    </ScalarVariable>
+    <ScalarVariable name="poisson_tol" valueReference="12" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1/s2" start="1e-07" />
+    </ScalarVariable>
+    <ScalarVariable name="mass_tol" valueReference="13" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1/s" start="1e-06" />
+    </ScalarVariable>
+    <ScalarVariable name="nx" valueReference="20" causality="parameter" variability="fixed" initial="exact">
+      <Integer start="24" />
+    </ScalarVariable>
+    <ScalarVariable name="ny" valueReference="21" causality="parameter" variability="fixed" initial="exact">
+      <Integer start="20" />
+    </ScalarVariable>
+    <ScalarVariable name="nz" valueReference="22" causality="parameter" variability="fixed" initial="exact">
+      <Integer start="16" />
+    </ScalarVariable>
+    <ScalarVariable name="maxiter" valueReference="23" causality="parameter" variability="fixed" initial="exact">
+      <Integer start="1500" />
+    </ScalarVariable>
+    <ScalarVariable name="p0" valueReference="14" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Pa" start="100000" />
+    </ScalarVariable>
+    <ScalarVariable name="surface_heat" valueReference="15" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="W/m2" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="roughness" valueReference="16" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="sponge" valueReference="17" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="sponge_width" valueReference="18" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="inlet_amplitude" valueReference="19" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="inlet_period" valueReference="31" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="s" start="1" />
+    </ScalarVariable>
+    <ScalarVariable name="sound_speed" valueReference="32" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="density_deviation" valueReference="33" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1" start="-1" />
+    </ScalarVariable>
+    <ScalarVariable name="displacement" valueReference="34" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="air_temperature" valueReference="35" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="external_x" valueReference="36" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s2" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="external_y" valueReference="37" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s2" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="external_z" valueReference="38" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s2" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="query_index_x" valueReference="40" causality="input" variability="discrete">
+      <Integer start="-1" />
+    </ScalarVariable>
+    <ScalarVariable name="query_index_y" valueReference="41" causality="input" variability="discrete">
+      <Integer start="-1" />
+    </ScalarVariable>
+    <ScalarVariable name="query_index_z" valueReference="42" causality="input" variability="discrete">
+      <Integer start="-1" />
+    </ScalarVariable>
+    <ScalarVariable name="mask_path" valueReference="50" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="advection" valueReference="51" causality="parameter" variability="fixed" initial="exact">
+      <String start="SL_LINEAR" />
+    </ScalarVariable>
+    <ScalarVariable name="closure" valueReference="52" causality="parameter" variability="fixed" initial="exact">
+      <String start="laminar" />
+    </ScalarVariable>
+    <ScalarVariable name="open_x" valueReference="30" causality="parameter" variability="fixed" initial="exact">
+      <Boolean start="true" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_wind_x" valueReference="60" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_wind_y" valueReference="61" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_wind_z" valueReference="62" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m/s" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="origin_x" valueReference="63" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="-0.6" />
+    </ScalarVariable>
+    <ScalarVariable name="origin_y" valueReference="64" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="-0.5" />
+    </ScalarVariable>
+    <ScalarVariable name="origin_z" valueReference="65" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="m" start="-0.4" />
+    </ScalarVariable>
+    <ScalarVariable name="use_initial_wind_vector" valueReference="66" causality="parameter" variability="fixed" initial="exact">
+      <Boolean start="false" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_field_path" valueReference="70" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_wind_field_path" valueReference="71" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_temperature_field_path" valueReference="72" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_pressure_field_path" valueReference="73" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_density_field_path" valueReference="74" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_rh_field_path" valueReference="75" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_covariance_field_path" valueReference="76" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="micromet_input_path" valueReference="77" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="boundary_field_path" valueReference="78" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="forcing_field_path" valueReference="79" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="restart_state_path" valueReference="80" causality="parameter" variability="fixed" initial="exact">
+      <String start="" />
+    </ScalarVariable>
+    <ScalarVariable name="frame" valueReference="81" causality="parameter" variability="fixed" initial="exact">
+      <String start="local Cartesian" />
+    </ScalarVariable>
+    <ScalarVariable name="source" valueReference="82" causality="parameter" variability="fixed" initial="exact">
+      <String start="controlled numerical scenario" />
+    </ScalarVariable>
+    <ScalarVariable name="u_center" valueReference="100" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="v_center" valueReference="101" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="w_center" valueReference="102" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="theta_center" valueReference="103" causality="output" variability="continuous" initial="calculated">
+      <Real unit="K" />
+    </ScalarVariable>
+    <ScalarVariable name="pi_center" valueReference="104" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="div_rms" valueReference="105" causality="output" variability="continuous" initial="calculated">
+      <Real unit="1/s" />
+    </ScalarVariable>
+    <ScalarVariable name="net_flux" valueReference="106" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m3/s" />
+    </ScalarVariable>
+    <ScalarVariable name="field_time" valueReference="107" causality="output" variability="continuous" initial="calculated">
+      <Real unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="poisson_residual" valueReference="108" causality="output" variability="continuous" initial="calculated">
+      <Real unit="1/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="step_ms" valueReference="109" causality="output" variability="continuous" initial="calculated">
+      <Real unit="ms" />
+    </ScalarVariable>
+    <ScalarVariable name="query_u" valueReference="120" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="query_v" valueReference="121" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="query_w" valueReference="122" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m/s" />
+    </ScalarVariable>
+    <ScalarVariable name="query_theta" valueReference="123" causality="output" variability="continuous" initial="calculated">
+      <Real unit="K" />
+    </ScalarVariable>
+    <ScalarVariable name="query_pressure" valueReference="124" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="query_N2" valueReference="125" causality="output" variability="continuous" initial="calculated">
+      <Real unit="1/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_valid" valueReference="126" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_density" valueReference="127" causality="output" variability="continuous" initial="calculated">
+      <Real unit="kg/m3" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_RH" valueReference="128" causality="output" variability="continuous" initial="calculated">
+      <Real unit="%" />
+    </ScalarVariable>
+    <ScalarVariable name="query_background_pressure" valueReference="129" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Pa" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_uu" valueReference="130" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_vv" valueReference="131" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_ww" valueReference="132" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_uv" valueReference="133" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_uw" valueReference="134" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="query_input_cov_vw" valueReference="135" causality="output" variability="continuous" initial="calculated">
+      <Real unit="m2/s2" />
+    </ScalarVariable>
+    <ScalarVariable name="input_epoch" valueReference="136" causality="output" variability="continuous" initial="calculated">
+      <Real unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="input_density_available" valueReference="137" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="input_RH_available" valueReference="138" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="input_covariance_available" valueReference="139" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="iterations" valueReference="110" causality="output" variability="discrete" initial="calculated">
+      <Integer />
+    </ScalarVariable>
+    <ScalarVariable name="field_validated" valueReference="111" causality="output" variability="discrete" initial="calculated">
+      <Boolean />
+    </ScalarVariable>
+    <ScalarVariable name="status" valueReference="112" causality="output" variability="discrete" initial="calculated">
+      <String />
+    </ScalarVariable>
+    <ScalarVariable name="last_error" valueReference="113" causality="output" variability="discrete" initial="calculated">
+      <String />
+    </ScalarVariable>
+  </ModelVariables>
+  <ModelStructure>
+    <Outputs>
+      <Unknown index="59" />
+      <Unknown index="60" />
+      <Unknown index="61" />
+      <Unknown index="62" />
+      <Unknown index="63" />
+      <Unknown index="64" />
+      <Unknown index="65" />
+      <Unknown index="66" />
+      <Unknown index="67" />
+      <Unknown index="68" />
+      <Unknown index="69" />
+      <Unknown index="70" />
+      <Unknown index="71" />
+      <Unknown index="72" />
+      <Unknown index="73" />
+      <Unknown index="74" />
+      <Unknown index="75" />
+      <Unknown index="76" />
+      <Unknown index="77" />
+      <Unknown index="78" />
+      <Unknown index="79" />
+      <Unknown index="80" />
+      <Unknown index="81" />
+      <Unknown index="82" />
+      <Unknown index="83" />
+      <Unknown index="84" />
+      <Unknown index="85" />
+      <Unknown index="86" />
+      <Unknown index="87" />
+      <Unknown index="88" />
+      <Unknown index="89" />
+      <Unknown index="90" />
+      <Unknown index="91" />
+      <Unknown index="92" />
+    </Outputs>
+    <InitialUnknowns>
+      <Unknown index="59" />
+      <Unknown index="60" />
+      <Unknown index="61" />
+      <Unknown index="62" />
+      <Unknown index="63" />
+      <Unknown index="64" />
+      <Unknown index="65" />
+      <Unknown index="66" />
+      <Unknown index="67" />
+      <Unknown index="68" />
+      <Unknown index="69" />
+      <Unknown index="70" />
+      <Unknown index="71" />
+      <Unknown index="72" />
+      <Unknown index="73" />
+      <Unknown index="74" />
+      <Unknown index="75" />
+      <Unknown index="76" />
+      <Unknown index="77" />
+      <Unknown index="78" />
+      <Unknown index="79" />
+      <Unknown index="80" />
+      <Unknown index="81" />
+      <Unknown index="82" />
+      <Unknown index="83" />
+      <Unknown index="84" />
+      <Unknown index="85" />
+      <Unknown index="86" />
+      <Unknown index="87" />
+      <Unknown index="88" />
+      <Unknown index="89" />
+      <Unknown index="90" />
+      <Unknown index="91" />
+      <Unknown index="92" />
+    </InitialUnknowns>
+  </ModelStructure>
+</fmiModelDescription>

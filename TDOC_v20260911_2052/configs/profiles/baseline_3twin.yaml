@@ -1,0 +1,7 @@
+extends: ../tdoc.yaml
+architecture:
+  profile: baseline_3twin
+  twin_ids: [DT1, DT2, DT3]
+  mode: baseline
+  registry: configs/dec_registry.json
+  qualification: NOT_RUN

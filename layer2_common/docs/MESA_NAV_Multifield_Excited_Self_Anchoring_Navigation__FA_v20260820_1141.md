@@ -1,0 +1,1 @@
+../../DT1_MESA_NAV/docs/MESA_NAV_Multifield_Excited_Self_Anchoring_Navigation__FA_v20260820_1141.md

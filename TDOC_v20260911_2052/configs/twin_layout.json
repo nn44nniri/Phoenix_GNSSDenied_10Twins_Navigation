@@ -1,0 +1,71 @@
+{
+  "schema": "DEC-TDDT-canonical-layout-v1",
+  "twins": [
+    {
+      "twin_id": "DT1",
+      "model": "MESA_NAV",
+      "directory": "DT1_MESA_NAV",
+      "root_env": "TDDT_MESA_ROOT"
+    },
+    {
+      "twin_id": "DT2",
+      "model": "WingMPET",
+      "directory": "DT2_WingMPET",
+      "root_env": "TDDT_WING_ROOT"
+    },
+    {
+      "twin_id": "DT3",
+      "model": "MicroMet",
+      "directory": "DT3_MicroMet",
+      "root_env": "TDDT_CLIMATE_ROOT"
+    },
+    {
+      "twin_id": "DT4",
+      "model": "FFD_EORT",
+      "directory": "DT4_FFD_EORT",
+      "root_env": "TDDT_FFD_ROOT"
+    },
+    {
+      "twin_id": "DT5",
+      "model": "EnergyTwin",
+      "directory": "DT5_EnergyTwin",
+      "root_env": "TDDT_ENERGY_ROOT"
+    },
+    {
+      "twin_id": "DT6",
+      "model": "PropulsionTwin",
+      "directory": "DT6_PropulsionTwin",
+      "root_env": "TDDT_PROPULSION_ROOT"
+    },
+    {
+      "twin_id": "DT7",
+      "model": "TerrainTwin",
+      "directory": "DT7_TerrainTwin",
+      "root_env": "TDDT_TERRAIN_ROOT"
+    },
+    {
+      "twin_id": "DT8",
+      "model": "AirDataTwin",
+      "directory": "DT8_AirDataTwin",
+      "root_env": "TDDT_AIRDATA_ROOT"
+    },
+    {
+      "twin_id": "DT9",
+      "model": "SensorHealthTwin",
+      "directory": "DT9_SensorHealthTwin",
+      "root_env": "TDDT_SENSOR_HEALTH_ROOT"
+    },
+    {
+      "twin_id": "DT10",
+      "model": "LandingTwin",
+      "directory": "DT10_LandingTwin",
+      "root_env": "TDDT_LANDING_ROOT"
+    }
+  ],
+  "shared_layer2": "layer2_common",
+  "naming": "DTX_Name; acronyms uppercase; compound names PascalCase",
+  "compatibility_root_aliases": false,
+  "documentation_root": "docs/dec_tddt_10",
+  "shared_layer2_scope": "Shared FMI runtime, Python APIs, configuration and qualification metadata only; no domain source aliases or FMUs",
+  "domain_artifact_policy": "Each domain owns fmus/ and build/; profile FMUs are immutable versioned products within their owner directory"
+}

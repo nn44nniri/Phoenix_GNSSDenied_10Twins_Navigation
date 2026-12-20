@@ -1,0 +1,115 @@
+# Workflow validation — 2026-12-19
+
+The Phoenix bundle is a research prototype. Validation uses its delivered source,
+real environmental downloads, an independent Offline model episode and a fresh
+Native SITL attempt. No physical aircraft qualification is claimed.
+
+| Stage | Observed result |
+|---|---|
+| Full factory reset and fresh dependency bootstrap | PASS |
+| Source-defined Layer4 qLPV | PASS |
+| DT1–DT10 source builds | PASS; all ten current FMU copies independently present in owner fmu directories |
+| FMI XSD and independent instantiate/free | PASS for all ten |
+| Available CTest | 46 passed; DT1–DT3 have no CTest definitions |
+| ArduPlane SITL and JSBSim source build | PASS |
+| Native dependency and adapter installation | PASS |
+| Python layer compilation and bundle-local imports | PASS |
+| Actual environmental acquisition and 27 preparation steps | PASS |
+| Resource packaging without compiler calls | PASS for all ten |
+| Independent Offline | PASS; full 4,462-sample episode and accepted fresh SETD/handoff |
+| Fresh Native Online | PASS; full 2,385.23 m mission, touchdown and normal DISARM |
+| Final reset and source-only audit | PASS; repeat reset dry-run has zero targets |
+
+All explicit compilation precedes environmental acquisition. The prototype
+uses one representative year of real historical weather: 79,056 hourly rows
+from nine spatial points (18 provider chunks). Complete NOAA EMAG2 rasters,
+Copernicus DEM and all five OSM feature layers were acquired. No missing
+provider measurements were invented. The fifteen-year option remains documented.
+Climate statistical quality is advisory; unreadable required inputs and failed
+FMU execution remain errors.
+
+Targeted verification: 106 tests passed (one dependency deprecation warning),
+including factory reset, workflow failure/cleanup, compilation boundary,
+transport/failover, ten-FMU publication, policy admission and complete route
+coverage. The model-to-Native mission reference adapter also passed 36 tests,
+including five new coordinate/scope tests and existing reference regressions;
+these suites overlap and their counts must not be added. A further 96 Native
+source-contract, GUI, sensor and client lifecycle tests passed after replacing
+the obsolete binary pin with a verified local Waf build receipt. Four new tests
+reject missing receipts, binary changes and sender-source changes.
+
+The actual complete Offline route has 4,462 samples over 446.1 logical seconds:
+94 vertical-takeoff, 4,187 cruise, 112 vertical-descent, 48 flare and 21 settling
+samples. Firefox validated all samples in all three orthographic projections,
+94 takeoff samples and all 181 landing samples. Full and isolated panels were
+exported as PNG and SVG outside the bundle. The 3D trace retains every phase
+boundary at raw MSL altitude, with DEM visibility, phase isolation and aspect
+controls. This is model-route evidence, distinct from Native mission completion.
+
+The final Native mission completed 4,485 control cycles and 448.268 seconds of
+flight history, with 282 accepted and 281 consumed Layer7 feedbacks. Independent
+raw-pose evaluation measured an 8.595 m final goal error (25 m prototype limit).
+All required Native report checks passed, including disabled GNSS readbacks,
+unchanged Offline knowledge/forcing/model, actual takeoff, physical touchdown,
+upright ground settling and normal DISARM. All seven specialist domains
+participated alongside navigation, wing dynamics and climate. Desktop window
+captures were supplementary and partial; live six-panel health was verified
+throughout recorded execution. This is a Native VTOL simulation result.
+
+Firefox also validated the actual Online route: all 4,485 samples, 103 takeoff
+samples and 261 landing samples appear in the full top/both side projections and
+isolated phase panels. Its complete and isolated panels were exported as PNG/SVG.
+The source coordinates remain unchanged. These exports and the Offline exports
+are preserved outside the resettable distribution.
+
+Integration corrections included bounded Overpass failover and updated public
+providers; the missing Climate FMU-grid/TEP stages; recovery of the original
+DT3 FMI semantic schema; Native build interpreter selection; Environment Adapter
+package discovery; publication of all ten canonical FMUs as independent copies;
+compiler-free post-data resource packaging; optional learned-pilot-policy
+absence after independent-model training; and use of the current profile's
+model mission reference as objectives without manufacturing on-ground evidence
+or using simulator truth for navigation initialization. The Native build now
+records a resettable source-build receipt: reviewed sender source pins remain
+fixed, while the executable hash comes from the successful local build instead
+of a binary from another machine.
+
+Testing was iterative and resumed after documented corrections. Earlier failed
+and interrupted attempts remain recorded as such; they are not counted as an
+uninterrupted successful end-to-end invocation. Accepted Offline/Online experiments
+use unchanged model identities; no old handoff was re-sealed after source changes.
+Logs and report snapshots remain outside the source-only bundle in
+`../_validation/Phoenix_GNSSDenied_10Twin_Navigation_v1/`.
+
+The root `docs/` and `doc_v2/` directories remain intentionally absent. Retained
+Markdown documents are English. Final reset intentionally removes FMUs, binaries,
+virtual environments, downloaded/generated datasets and learned/execution state.
+The documented workflow recreates them. No GitHub push was performed during workflow validation; repository transfer is a separate user-authorized step.
+
+## Evidence locations
+
+- `20261219_070416_48512`: cold reset, bootstrap, reference, all twins, Native and Python builds passed; acquisition was interrupted and resumed.
+- `20261219_193929_14407`: all 27 preparation steps passed using real sources; initial integration failure retained in its RESULT.json.
+- `20261219_202551_37371`: successful Native source rebuild, local build receipt and Python compilation; 96 relevant tests passed.
+- `20261219_202623_38326`: prototype, fresh independent Offline and full Native Online all returned zero; RESULT.json is PASS.
+- The same final attempt contains ten-FMU/source-build receipts, actual Native result and qualification, preservation checks, portable route snapshots, and Firefox PNG/SVG exports for both Offline and Online.
+- Final cleanup and source staging evidence are recorded alongside these attempts outside the bundle.
+
+## Final source-only audit
+
+The final ownership-aware reset (`20261219_205810_52665`) returned zero. A second
+factory-reset dry-run reported **zero deletion targets**, and all seven reset
+unit tests passed after cleanup. The final tree contains 27,175 source files and
+links, 784 English Markdown files and 14 valid internal relative symlinks. No
+compiled code, FMU, dataset-format file, nested Git metadata, missing baseline
+source or file over GitHub's 100 MiB limit was found. Both intentionally deleted
+root documentation directories remain absent. The transferable source payload
+is approximately 1.01 GB including its SHA256 inventory; filesystem allocation
+can be larger because this source tree contains many small files.
+
+`BUNDLE_SOURCE_INVENTORY.json` was refreshed only after the final reset and final
+source/documentation edits. Audit and disposable Git-index staging evidence are
+kept outside the bundle under `20261219_205810_52665/`. Source staging does not
+create a root Git repository, commit or push. All tested current/versioned FMUs
+and Native/Python build products were intentionally removed; the ordered CLI
+recreates them from the delivered sources.

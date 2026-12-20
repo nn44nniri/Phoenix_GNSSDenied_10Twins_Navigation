@@ -1,0 +1,387 @@
+// Phoenix VTOL -- mesh-matched native OpenVSP 3.56 reconstruction.
+// The 63 named STL parts were used as the geometric target; lengths in METERS.
+// Source of reference: build_phoenix_openvsp.py accompanying the STL from prior turn.
+// DO NOT mistake this parameterized approximation for exact inverse CAD of the STL.
+
+void pose(string g, double x, double y, double z, double rx, double ry, double rz)
+{
+    SetParmVal(g, "X_Rel_Location", "XForm", x);
+    SetParmVal(g, "Y_Rel_Location", "XForm", y);
+    SetParmVal(g, "Z_Rel_Location", "XForm", z);
+    SetParmVal(g, "X_Rel_Rotation", "XForm", rx);
+    SetParmVal(g, "Y_Rel_Rotation", "XForm", ry);
+    SetParmVal(g, "Z_Rel_Rotation", "XForm", rz);
+}
+
+void appearance(string g, int r, int b, int c)
+{
+    SetGeomWireColor(g, r, b, c);
+    SetGeomDrawType(g, GEOM_DRAW_SHADE);
+}
+
+// Native STACK with near-flat endcaps; XS_ROUNDED_RECTANGLE for plates/boxes.
+void stack_part(string label, double L, double width, double height,
+                double x, double y, double z, double rx, double ry, double rz,
+                bool rectangular, int r, int gcolor, int b)
+{
+    string id = AddGeom("STACK", "");
+    SetGeomName(id, label);
+    string surf = GetXSecSurf(id, 0);
+    double eps = L * 0.004;
+    for(int i = 1; i <= 3; i++)
+    {
+        ChangeXSecShape(surf, i, rectangular ? XS_ROUNDED_RECTANGLE : XS_ELLIPSE);
+        string xs = GetXSec(surf, i);
+        SetXSecWidthHeight(xs, width, height);
+        if(rectangular) { SetParmVal(GetXSecParm(xs,"RoundRectXSec_Radius"), 0.000001); }
+    }
+    array<double> xdelta = {0.0, eps, L*0.5-eps, L*0.5-eps, eps};
+    for(int j = 0; j < 5; j++)
+    {
+        string xs = GetXSec(surf, j);
+        SetParmVal(GetXSecParm(xs, "XDelta"), xdelta[j]);
+        SetXSecTanStrengths(xs, XSEC_BOTH_SIDES, 0.0);
+    }
+    pose(id,x,y,z,rx,ry,rz);
+    appearance(id,r,gcolor,b);
+}
+
+void foot_part(string label, double diam, double x, double y, double z, int r, int gcolor, int b)
+{
+    string id = AddGeom("POD", "");
+    SetGeomName(id, label);
+    SetParmVal(id,"Length","Design",diam);
+    SetParmVal(id,"FineRatio","Design",2.0);
+    pose(id,x-diam*0.5,y,z,0,0,0);
+    appearance(id,r,gcolor,b);
+}
+
+// Exact original E168 upper-surface data, resampled for separate leading panel and elevon.
+void airfoil_pieces(string surf, double a, double b, int nx)
+{
+    // Each cross-section uses piecewise-normalized E168 coordinates; no guessed NACA foil.
+    if(a < 0.2)
+    {
+        array<vec3d> up; array<vec3d> lo;
+        up.insertLast(vec3d(0.00000000, 0.00000000, 0)); lo.insertLast(vec3d(0.00000000, -0.00000000, 0));
+        up.insertLast(vec3d(0.02325581, 0.02711938, 0)); lo.insertLast(vec3d(0.02325581, -0.02711938, 0));
+        up.insertLast(vec3d(0.04651163, 0.04084155, 0)); lo.insertLast(vec3d(0.04651163, -0.04084155, 0));
+        up.insertLast(vec3d(0.06976744, 0.05010959, 0)); lo.insertLast(vec3d(0.06976744, -0.05010959, 0));
+        up.insertLast(vec3d(0.09302326, 0.05793859, 0)); lo.insertLast(vec3d(0.09302326, -0.05793859, 0));
+        up.insertLast(vec3d(0.11627907, 0.06433179, 0)); lo.insertLast(vec3d(0.11627907, -0.06433179, 0));
+        up.insertLast(vec3d(0.13953488, 0.06965972, 0)); lo.insertLast(vec3d(0.13953488, -0.06965972, 0));
+        up.insertLast(vec3d(0.16279070, 0.07416142, 0)); lo.insertLast(vec3d(0.16279070, -0.07416142, 0));
+        up.insertLast(vec3d(0.18604651, 0.07791115, 0)); lo.insertLast(vec3d(0.18604651, -0.07791115, 0));
+        up.insertLast(vec3d(0.20930233, 0.08099299, 0)); lo.insertLast(vec3d(0.20930233, -0.08099299, 0));
+        up.insertLast(vec3d(0.23255814, 0.08349498, 0)); lo.insertLast(vec3d(0.23255814, -0.08349498, 0));
+        up.insertLast(vec3d(0.25581395, 0.08548573, 0)); lo.insertLast(vec3d(0.25581395, -0.08548573, 0));
+        up.insertLast(vec3d(0.27906977, 0.08702394, 0)); lo.insertLast(vec3d(0.27906977, -0.08702394, 0));
+        up.insertLast(vec3d(0.30232558, 0.08815916, 0)); lo.insertLast(vec3d(0.30232558, -0.08815916, 0));
+        up.insertLast(vec3d(0.32558140, 0.08893254, 0)); lo.insertLast(vec3d(0.32558140, -0.08893254, 0));
+        up.insertLast(vec3d(0.34883721, 0.08938233, 0)); lo.insertLast(vec3d(0.34883721, -0.08938233, 0));
+        up.insertLast(vec3d(0.37209302, 0.08953869, 0)); lo.insertLast(vec3d(0.37209302, -0.08953869, 0));
+        up.insertLast(vec3d(0.39534884, 0.08943011, 0)); lo.insertLast(vec3d(0.39534884, -0.08943011, 0));
+        up.insertLast(vec3d(0.41860465, 0.08907964, 0)); lo.insertLast(vec3d(0.41860465, -0.08907964, 0));
+        up.insertLast(vec3d(0.44186047, 0.08850432, 0)); lo.insertLast(vec3d(0.44186047, -0.08850432, 0));
+        up.insertLast(vec3d(0.46511628, 0.08772085, 0)); lo.insertLast(vec3d(0.46511628, -0.08772085, 0));
+        up.insertLast(vec3d(0.48837209, 0.08674572, 0)); lo.insertLast(vec3d(0.48837209, -0.08674572, 0));
+        up.insertLast(vec3d(0.51162791, 0.08559528, 0)); lo.insertLast(vec3d(0.51162791, -0.08559528, 0));
+        up.insertLast(vec3d(0.53488372, 0.08428569, 0)); lo.insertLast(vec3d(0.53488372, -0.08428569, 0));
+        up.insertLast(vec3d(0.55813953, 0.08283120, 0)); lo.insertLast(vec3d(0.55813953, -0.08283120, 0));
+        up.insertLast(vec3d(0.58139535, 0.08124501, 0)); lo.insertLast(vec3d(0.58139535, -0.08124501, 0));
+        up.insertLast(vec3d(0.60465116, 0.07954017, 0)); lo.insertLast(vec3d(0.60465116, -0.07954017, 0));
+        up.insertLast(vec3d(0.62790698, 0.07772839, 0)); lo.insertLast(vec3d(0.62790698, -0.07772839, 0));
+        up.insertLast(vec3d(0.65116279, 0.07582044, 0)); lo.insertLast(vec3d(0.65116279, -0.07582044, 0));
+        up.insertLast(vec3d(0.67441860, 0.07382703, 0)); lo.insertLast(vec3d(0.67441860, -0.07382703, 0));
+        up.insertLast(vec3d(0.69767442, 0.07175702, 0)); lo.insertLast(vec3d(0.69767442, -0.07175702, 0));
+        up.insertLast(vec3d(0.72093023, 0.06961748, 0)); lo.insertLast(vec3d(0.72093023, -0.06961748, 0));
+        up.insertLast(vec3d(0.74418605, 0.06741537, 0)); lo.insertLast(vec3d(0.74418605, -0.06741537, 0));
+        up.insertLast(vec3d(0.76744186, 0.06515812, 0)); lo.insertLast(vec3d(0.76744186, -0.06515812, 0));
+        up.insertLast(vec3d(0.79069767, 0.06285402, 0)); lo.insertLast(vec3d(0.79069767, -0.06285402, 0));
+        up.insertLast(vec3d(0.81395349, 0.06051147, 0)); lo.insertLast(vec3d(0.81395349, -0.06051147, 0));
+        up.insertLast(vec3d(0.83720930, 0.05813837, 0)); lo.insertLast(vec3d(0.83720930, -0.05813837, 0));
+        up.insertLast(vec3d(0.86046512, 0.05574094, 0)); lo.insertLast(vec3d(0.86046512, -0.05574094, 0));
+        up.insertLast(vec3d(0.88372093, 0.05332502, 0)); lo.insertLast(vec3d(0.88372093, -0.05332502, 0));
+        up.insertLast(vec3d(0.90697674, 0.05089630, 0)); lo.insertLast(vec3d(0.90697674, -0.05089630, 0));
+        up.insertLast(vec3d(0.93023256, 0.04845958, 0)); lo.insertLast(vec3d(0.93023256, -0.04845958, 0));
+        up.insertLast(vec3d(0.95348837, 0.04601924, 0)); lo.insertLast(vec3d(0.95348837, -0.04601924, 0));
+        up.insertLast(vec3d(0.97674419, 0.04357972, 0)); lo.insertLast(vec3d(0.97674419, -0.04357972, 0));
+        up.insertLast(vec3d(1.00000000, 0.04114639, 0)); lo.insertLast(vec3d(1.00000000, -0.04114639, 0));
+        for(int j=0;j<nx;j++)
+        {
+            ChangeXSecShape(surf,j,XS_FILE_AIRFOIL);
+            string xs=GetXSec(surf,j);
+            SetAirfoilPnts(xs,up,lo);
+        }
+    }
+    if(a > 0.2)
+    {
+        array<vec3d> up; array<vec3d> lo;
+        up.insertLast(vec3d(0.00000000, 0.09340471, 0)); lo.insertLast(vec3d(0.00000000, -0.09340471, 0));
+        up.insertLast(vec3d(0.02325581, 0.09098876, 0)); lo.insertLast(vec3d(0.02325581, -0.09098876, 0));
+        up.insertLast(vec3d(0.04651163, 0.08858067, 0)); lo.insertLast(vec3d(0.04651163, -0.08858067, 0));
+        up.insertLast(vec3d(0.06976744, 0.08618143, 0)); lo.insertLast(vec3d(0.06976744, -0.08618143, 0));
+        up.insertLast(vec3d(0.09302326, 0.08379169, 0)); lo.insertLast(vec3d(0.09302326, -0.08379169, 0));
+        up.insertLast(vec3d(0.11627907, 0.08141200, 0)); lo.insertLast(vec3d(0.11627907, -0.08141200, 0));
+        up.insertLast(vec3d(0.13953488, 0.07904294, 0)); lo.insertLast(vec3d(0.13953488, -0.07904294, 0));
+        up.insertLast(vec3d(0.16279070, 0.07668507, 0)); lo.insertLast(vec3d(0.16279070, -0.07668507, 0));
+        up.insertLast(vec3d(0.18604651, 0.07433896, 0)); lo.insertLast(vec3d(0.18604651, -0.07433896, 0));
+        up.insertLast(vec3d(0.20930233, 0.07200515, 0)); lo.insertLast(vec3d(0.20930233, -0.07200515, 0));
+        up.insertLast(vec3d(0.23255814, 0.06968426, 0)); lo.insertLast(vec3d(0.23255814, -0.06968426, 0));
+        up.insertLast(vec3d(0.25581395, 0.06737692, 0)); lo.insertLast(vec3d(0.25581395, -0.06737692, 0));
+        up.insertLast(vec3d(0.27906977, 0.06508383, 0)); lo.insertLast(vec3d(0.27906977, -0.06508383, 0));
+        up.insertLast(vec3d(0.30232558, 0.06280566, 0)); lo.insertLast(vec3d(0.30232558, -0.06280566, 0));
+        up.insertLast(vec3d(0.32558140, 0.06054308, 0)); lo.insertLast(vec3d(0.32558140, -0.06054308, 0));
+        up.insertLast(vec3d(0.34883721, 0.05829677, 0)); lo.insertLast(vec3d(0.34883721, -0.05829677, 0));
+        up.insertLast(vec3d(0.37209302, 0.05606741, 0)); lo.insertLast(vec3d(0.37209302, -0.05606741, 0));
+        up.insertLast(vec3d(0.39534884, 0.05385581, 0)); lo.insertLast(vec3d(0.39534884, -0.05385581, 0));
+        up.insertLast(vec3d(0.41860465, 0.05166290, 0)); lo.insertLast(vec3d(0.41860465, -0.05166290, 0));
+        up.insertLast(vec3d(0.44186047, 0.04948960, 0)); lo.insertLast(vec3d(0.44186047, -0.04948960, 0));
+        up.insertLast(vec3d(0.46511628, 0.04733683, 0)); lo.insertLast(vec3d(0.46511628, -0.04733683, 0));
+        up.insertLast(vec3d(0.48837209, 0.04520551, 0)); lo.insertLast(vec3d(0.48837209, -0.04520551, 0));
+        up.insertLast(vec3d(0.51162791, 0.04309652, 0)); lo.insertLast(vec3d(0.51162791, -0.04309652, 0));
+        up.insertLast(vec3d(0.53488372, 0.04100979, 0)); lo.insertLast(vec3d(0.53488372, -0.04100979, 0));
+        up.insertLast(vec3d(0.55813953, 0.03894447, 0)); lo.insertLast(vec3d(0.55813953, -0.03894447, 0));
+        up.insertLast(vec3d(0.58139535, 0.03689967, 0)); lo.insertLast(vec3d(0.58139535, -0.03689967, 0));
+        up.insertLast(vec3d(0.60465116, 0.03487452, 0)); lo.insertLast(vec3d(0.60465116, -0.03487452, 0));
+        up.insertLast(vec3d(0.62790698, 0.03286813, 0)); lo.insertLast(vec3d(0.62790698, -0.03286813, 0));
+        up.insertLast(vec3d(0.65116279, 0.03087938, 0)); lo.insertLast(vec3d(0.65116279, -0.03087938, 0));
+        up.insertLast(vec3d(0.67441860, 0.02890657, 0)); lo.insertLast(vec3d(0.67441860, -0.02890657, 0));
+        up.insertLast(vec3d(0.69767442, 0.02694789, 0)); lo.insertLast(vec3d(0.69767442, -0.02694789, 0));
+        up.insertLast(vec3d(0.72093023, 0.02500156, 0)); lo.insertLast(vec3d(0.72093023, -0.02500156, 0));
+        up.insertLast(vec3d(0.74418605, 0.02306546, 0)); lo.insertLast(vec3d(0.74418605, -0.02306546, 0));
+        up.insertLast(vec3d(0.76744186, 0.02112831, 0)); lo.insertLast(vec3d(0.76744186, -0.02112831, 0));
+        up.insertLast(vec3d(0.79069767, 0.01916833, 0)); lo.insertLast(vec3d(0.79069767, -0.01916833, 0));
+        up.insertLast(vec3d(0.81395349, 0.01716317, 0)); lo.insertLast(vec3d(0.81395349, -0.01716317, 0));
+        up.insertLast(vec3d(0.83720930, 0.01509081, 0)); lo.insertLast(vec3d(0.83720930, -0.01509081, 0));
+        up.insertLast(vec3d(0.86046512, 0.01293762, 0)); lo.insertLast(vec3d(0.86046512, -0.01293762, 0));
+        up.insertLast(vec3d(0.88372093, 0.01069834, 0)); lo.insertLast(vec3d(0.88372093, -0.01069834, 0));
+        up.insertLast(vec3d(0.90697674, 0.00836888, 0)); lo.insertLast(vec3d(0.90697674, -0.00836888, 0));
+        up.insertLast(vec3d(0.93023256, 0.00599030, 0)); lo.insertLast(vec3d(0.93023256, -0.00599030, 0));
+        up.insertLast(vec3d(0.95348837, 0.00367117, 0)); lo.insertLast(vec3d(0.95348837, -0.00367117, 0));
+        up.insertLast(vec3d(0.97674419, 0.00156684, 0)); lo.insertLast(vec3d(0.97674419, -0.00156684, 0));
+        up.insertLast(vec3d(1.00000000, 0.00000000, 0)); lo.insertLast(vec3d(1.00000000, -0.00000000, 0));
+        for(int j=0;j<nx;j++)
+        {
+            ChangeXSecShape(surf,j,XS_FILE_AIRFOIL);
+            string xs=GetXSec(surf,j);
+            SetAirfoilPnts(xs,up,lo);
+        }
+    }
+}
+
+// The wing panels are separate in the source STL: no material across |Y|<0.100 m.
+void wing_piece(string label, bool right, bool elevon, int r,int gcolor,int b)
+{
+    string wid=AddGeom("WING","");
+    SetGeomName(wid,label);
+    SetParmVal(wid,"Sym_Planar_Flag","Sym",0);
+    for(int j=0;j<3;j++) InsertXSec(wid,1,XS_FOUR_SERIES);
+    Update();
+    array<double> chord_full = {0.210,0.207,0.193,0.175,0.170};
+    array<double> ysta = {0.100,0.160,0.250,0.309,0.320};
+    array<double> fac = {1.0,1.0,1.0,1.0,0.96};
+    double a=elevon?0.705:0.0;
+    double portion=elevon?0.295:0.695;
+    array<double> lead(5); array<double> pc(5);
+    for(int j=0;j<5;j++)
+    {
+        lead[j]=0.092-chord_full[j]*(0.5+(a-0.5)*fac[j]);
+        pc[j]=chord_full[j]*portion*fac[j];
+    }
+    for(int j=1;j<5;j++)
+    {
+        SetDriverGroup(wid,j,SPAN_WSECT_DRIVER,ROOTC_WSECT_DRIVER,TIPC_WSECT_DRIVER);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Span"),(ysta[j]-ysta[j-1]));
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Root_Chord"),pc[j-1]);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Tip_Chord"),pc[j]);
+        double x_in_local=-(lead[j]-lead[j-1]);
+        double angle=atan(x_in_local/(ysta[j]-ysta[j-1]))*180.0/3.141592653589793;
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Sweep_Location"),0.0);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Sweep"),angle);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Dihedral"),0.0);
+        Update();
+    }
+    airfoil_pieces(GetXSecSurf(wid,0),a,a+portion,5);
+    // Reverse the chord axis: OpenVSP local +X aft, reference STL +X forward.
+    if(right) pose(wid,lead[0],+ysta[0],0,0,180,0);
+    else pose(wid,lead[0],-ysta[0],0,0,0,180);
+    appearance(wid,r,gcolor,b);
+}
+
+// Each original rotor is two 0.1016-m radius stationary blades along the Y direction.
+void blade_piece(string label, double hubY, int direction, int r,int gc,int b)
+{
+    string wid=AddGeom("WING","");
+    SetGeomName(wid,label);
+    SetParmVal(wid,"Sym_Planar_Flag","Sym",0);
+    for(int j=0;j<6;j++) InsertXSec(wid,1,XS_FOUR_SERIES);
+    Update();
+    array<double> radii={0.012,0.018,0.030,0.047,0.067,0.083,0.095,0.1016};
+    array<double> chord={0.012,0.018,0.023,0.024,0.020,0.013,0.008,0.0015};
+    for(int j=1;j<8;j++)
+    {
+        SetDriverGroup(wid,j,SPAN_WSECT_DRIVER,ROOTC_WSECT_DRIVER,TIPC_WSECT_DRIVER);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Span"),radii[j]-radii[j-1]);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Root_Chord"),chord[j-1]);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Tip_Chord"),chord[j]);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Sweep"),0.0);
+        SetParmVal(GetXSecParm(GetXSec(GetXSecSurf(wid,0),j),"Dihedral"),0.0);
+        Update();
+    }
+    // The reference chord lies mainly along Z, not body X; rotate native blade 77deg.
+    if(direction>0) pose(wid,0.1645,hubY+radii[0],-0.005,0,-77.0,0);
+    else pose(wid,0.1645,hubY-radii[0],-0.005,180,77.0,0);
+    appearance(wid,r,gc,b);
+}
+
+void main()
+{
+    ClearVSPModel();
+    Print("Phoenix mesh-matched: rebuilding 63 named reference parts with native geometries.");
+    // Left_E168_MainWing
+    wing_piece("Left_E168_MainWing", false, false, 213,176,99);
+    // Left_E168_Elevon
+    wing_piece("Left_E168_Elevon", false, true, 184,145,72);
+    // Left_Elevon_Hinge
+    stack_part("Left_Elevon_Hinge", 0.21384106, 0.00236920, 0.00236920, -0.05500000,-0.10500000,-0.00000000,0,-0.00000000,-82.47617956,false,46,44,45);
+    // Left_MotorMountBlock
+    stack_part("Left_MotorMountBlock", 0.03500000, 0.04400000, 0.03100000, 0.07950000, -0.20000000,0.00000000,0,0,0,true,95,94,95);
+    // Left_MotorCan
+    stack_part("Left_MotorCan", 0.04000000, 0.02713097, 0.02713097, 0.11600000,-0.20000000,0.00000000,0,-0.00000000,0.00000000,false,60,66,76);
+    // Left_MotorFrontCap
+    stack_part("Left_MotorFrontCap", 0.02299978, 0.01265644, 0.01265644, 0.15750000,-0.21078890,0.00398083,0,20.25278289,90.00000000,false,112,115,113);
+    // Left_RotorHub
+    stack_part("Left_RotorHub", 0.01100000, 0.01355632, 0.01355632, 0.16100000,-0.20000000,0.00000000,0,-0.00000000,0.00000000,false,30,32,36);
+    // Left_Spinner
+    stack_part("Left_Spinner", 0.01600000, 0.01800000, 0.01800000, 0.16400000,-0.20000000,0,0,0,0,false,33,42,53);
+    // Left_PropBlade_1
+    blade_piece("Left_PropBlade_1", -0.20000000, 1, 31,35,42);
+    // Left_PropBlade_2
+    blade_piece("Left_PropBlade_2", -0.20000000, -1, 31,35,42);
+    // Left_MotorSupport
+    stack_part("Left_MotorSupport", 0.04210701, 0.00691016, 0.00691016, 0.09000000,-0.20000000,-0.01500000,0,4.08561678,0.00000000,false,88,88,91);
+    // Left_Servo
+    stack_part("Left_Servo", 0.02700000, 0.01600000, 0.01600000, -0.07050000, -0.11500000,-0.00600000,0,0,0,true,52,53,55);
+    // Left_Pushrod
+    stack_part("Left_Pushrod", 0.02576820, 0.00256663, 0.00256663, -0.08300000,-0.14100000,0.00300000,0,13.46463616,61.38954033,false,172,178,177);
+    // Left_Horn
+    stack_part("Left_Horn", 0.01400000, 0.00500000, 0.01600000, -0.08700000, -0.13800000,0.00000000,0,0,0,true,190,187,178);
+    // Left_LandingGear_1
+    stack_part("Left_LandingGear_1", 0.14866068, 0.00542941, 0.00542941, -0.15375154,-0.33178731,-0.04481466,0,-10.00000000,5.40379136,false,95,97,100);
+    // Left_Foot_1
+    foot_part("Left_Foot_1", 0.00900000, -0.15375154,-0.33178731,-0.04481466, 145,148,148);
+    // Left_LandingGear_2
+    stack_part("Left_LandingGear_2", 0.14866068, 0.00542941, 0.00542941, -0.15375154,-0.33178731,0.04481466,0,10.00000000,5.40379136,false,95,97,100);
+    // Left_Foot_2
+    foot_part("Left_Foot_2", 0.00900000, -0.15375154,-0.33178731,0.04481466, 145,148,148);
+    // Left_WingTipRib
+    stack_part("Left_WingTipRib", 0.00800000, 0.00400000, 0.03800000, -0.01200000, -0.31800000,0.00000000,0,0,0,true,110,90,58);
+    // Right_E168_MainWing
+    wing_piece("Right_E168_MainWing", true, false, 213,176,99);
+    // Right_E168_Elevon
+    wing_piece("Right_E168_Elevon", true, true, 184,145,72);
+    // Right_Elevon_Hinge
+    stack_part("Right_Elevon_Hinge", 0.21384106, 0.00236920, 0.00236920, -0.05500000,0.10500000,0.00000000,0,0.00000000,82.47617956,false,46,44,45);
+    // Right_MotorMountBlock
+    stack_part("Right_MotorMountBlock", 0.03500000, 0.04400000, 0.03100000, 0.07950000, 0.20000000,0.00000000,0,0,0,true,95,94,95);
+    // Right_MotorCan
+    stack_part("Right_MotorCan", 0.04000000, 0.02713097, 0.02713097, 0.11600000,0.20000000,0.00000000,0,-0.00000000,0.00000000,false,60,66,76);
+    // Right_MotorFrontCap
+    stack_part("Right_MotorFrontCap", 0.02299423, 0.01265796, 0.01265796, 0.15750000,0.19582679,-0.01071298,0,-68.71674044,90.00000000,false,112,115,113);
+    // Right_RotorHub
+    stack_part("Right_RotorHub", 0.01100000, 0.01355632, 0.01355632, 0.16100000,0.20000000,0.00000000,0,-0.00000000,0.00000000,false,30,32,36);
+    // Right_Spinner
+    stack_part("Right_Spinner", 0.01600000, 0.01800000, 0.01800000, 0.16400000,0.20000000,0,0,0,0,false,33,42,53);
+    // Right_PropBlade_1
+    blade_piece("Right_PropBlade_1", 0.20000000, 1, 31,35,42);
+    // Right_PropBlade_2
+    blade_piece("Right_PropBlade_2", 0.20000000, -1, 31,35,42);
+    // Right_MotorSupport
+    stack_part("Right_MotorSupport", 0.04210701, 0.00691016, 0.00691016, 0.09000000,0.20000000,-0.01500000,0,4.08561678,0.00000000,false,88,88,91);
+    // Right_Servo
+    stack_part("Right_Servo", 0.02700000, 0.01600000, 0.01600000, -0.07050000, 0.11500000,-0.00600000,0,0,0,true,52,53,55);
+    // Right_Pushrod
+    stack_part("Right_Pushrod", 0.02576820, 0.00256663, 0.00256663, -0.08300000,0.14100000,0.00300000,0,13.46463616,-61.38954033,false,172,178,177);
+    // Right_Horn
+    stack_part("Right_Horn", 0.01400000, 0.00500000, 0.01600000, -0.08700000, 0.13800000,0.00000000,0,0,0,true,190,187,178);
+    // Right_LandingGear_1
+    stack_part("Right_LandingGear_1", 0.14866068, 0.00542941, 0.00542941, -0.15375154,0.33178731,-0.04481466,0,-10.00000000,-5.40379136,false,95,97,100);
+    // Right_Foot_1
+    foot_part("Right_Foot_1", 0.00900000, -0.15375154,0.33178731,-0.04481466, 145,148,148);
+    // Right_LandingGear_2
+    stack_part("Right_LandingGear_2", 0.14866068, 0.00542941, 0.00542941, -0.15375154,0.33178731,0.04481466,0,10.00000000,-5.40379136,false,95,97,100);
+    // Right_Foot_2
+    foot_part("Right_Foot_2", 0.00900000, -0.15375154,0.33178731,0.04481466, 145,148,148);
+    // Right_WingTipRib
+    stack_part("Right_WingTipRib", 0.00800000, 0.00400000, 0.03800000, -0.01200000, 0.31800000,0.00000000,0,0,0,true,110,90,58);
+    // CarbonSpar_1
+    stack_part("CarbonSpar_1", 0.56000000, 0.00696004, 0.00696004, 0.04300000,-0.28000000,-0.00100000,0,0.00000000,90.00000000,false,34,38,42);
+    // CarbonSpar_2
+    stack_part("CarbonSpar_2", 0.56000000, 0.00696004, 0.00696004, -0.04200000,-0.28000000,-0.00100000,0,-0.00000000,90.00000000,false,34,38,42);
+    // Center_Frame
+    stack_part("Center_Frame", 0.13100000, 0.17300000, 0.00600000, -0.07350000, 0.00000000,-0.01348002,0,0,0,true,86,87,83);
+    // Electronics_Main_PCB
+    stack_part("Electronics_Main_PCB", 0.10500000, 0.08900000, 0.00600000, -0.05350000, 0.00000000,-0.00748002,0,0,0,true,22,31,31);
+    // Autopilot_PixRacer
+    stack_part("Autopilot_PixRacer", 0.04300000, 0.03900000, 0.01200000, -0.00750000, 0.00000000,0.00300000,0,0,0,true,19,24,27);
+    // Battery_3S_2200
+    stack_part("Battery_3S_2200", 0.09100000, 0.03700000, 0.02600000, -0.09550000, 0.00000000,-0.02948002,0,0,0,true,44,48,53);
+    // Battery_Strap
+    stack_part("Battery_Strap", 0.01200000, 0.04200000, 0.02900000, -0.05600000, 0.00000000,-0.03098002,0,0,0,true,30,32,35);
+    // Platform_Post_0_0.044
+    stack_part("Platform_Post_0_0.044", 0.02800000, 0.00691016, 0.00691016, 0.04400000,-0.07400000,0.00000000,0,90.00000000,90.00000000,false,72,74,75);
+    // Platform_Post_0_-0.06
+    stack_part("Platform_Post_0_-0.06", 0.02800000, 0.00691016, 0.00691016, -0.06000000,-0.07400000,-0.02800000,0,-90.00000000,90.00000000,false,72,74,75);
+    // Platform_Post_1_0.044
+    stack_part("Platform_Post_1_0.044", 0.02800000, 0.00691016, 0.00691016, 0.04400000,0.07400000,0.00000000,0,90.00000000,90.00000000,false,72,74,75);
+    // Platform_Post_1_-0.06
+    stack_part("Platform_Post_1_-0.06", 0.02800000, 0.00691016, 0.00691016, -0.06000000,0.07400000,-0.02800000,0,-90.00000000,90.00000000,false,72,74,75);
+    // Wire_0_0_0
+    stack_part("Wire_0_0_0", 0.02334524, 0.00236920, 0.00236920, 0.00300000,-0.05200000,0.00000000,0,12.36721701,52.12501635,false,215,48,41);
+    // Wire_0_0_1
+    stack_part("Wire_0_0_1", 0.04433960, 0.00236920, 0.00236920, -0.03000000,-0.08100000,0.00600000,0,7.77707937,41.30861401,false,215,48,41);
+    // Wire_0_0_2
+    stack_part("Wire_0_0_2", 0.02613427, 0.00236920, 0.00236920, -0.04300000,-0.09800000,-0.00900000,0,-35.02676630,52.59464337,false,215,48,41);
+    // Wire_0_1_0
+    stack_part("Wire_0_1_0", 0.02334524, 0.00236920, 0.00236920, 0.00300000,-0.05200000,0.00300000,0,12.36721701,52.12501635,false,227,180,65);
+    // Wire_0_1_1
+    stack_part("Wire_0_1_1", 0.04433960, 0.00236920, 0.00236920, -0.03000000,-0.08100000,0.00900000,0,7.77707937,41.30861401,false,227,180,65);
+    // Wire_0_1_2
+    stack_part("Wire_0_1_2", 0.02613427, 0.00236920, 0.00236920, -0.04300000,-0.09800000,-0.00600000,0,-35.02676630,52.59464337,false,227,180,65);
+    // Wire_1_0_0
+    stack_part("Wire_1_0_0", 0.02334524, 0.00236920, 0.00236920, 0.00300000,0.05200000,0.00000000,0,12.36721701,-52.12501635,false,215,48,41);
+    // Wire_1_0_1
+    stack_part("Wire_1_0_1", 0.04433960, 0.00236920, 0.00236920, -0.03000000,0.08100000,0.00600000,0,7.77707937,-41.30861401,false,215,48,41);
+    // Wire_1_0_2
+    stack_part("Wire_1_0_2", 0.02613427, 0.00236920, 0.00236920, -0.04300000,0.09800000,-0.00900000,0,-35.02676630,-52.59464337,false,215,48,41);
+    // Wire_1_1_0
+    stack_part("Wire_1_1_0", 0.02334524, 0.00236920, 0.00236920, 0.00300000,0.05200000,0.00300000,0,12.36721701,-52.12501635,false,227,180,65);
+    // Wire_1_1_1
+    stack_part("Wire_1_1_1", 0.04433960, 0.00236920, 0.00236920, -0.03000000,0.08100000,0.00900000,0,7.77707937,-41.30861401,false,227,180,65);
+    // Wire_1_1_2
+    stack_part("Wire_1_1_2", 0.02613427, 0.00236920, 0.00236920, -0.04300000,0.09800000,-0.00600000,0,-35.02676630,-52.59464337,false,227,180,65);
+    // Servo_Cover_0
+    stack_part("Servo_Cover_0", 0.02500000, 0.02500000, 0.00200000, -0.00750000, -0.25000000,0.01800000,0,0,0,true,217,215,202);
+    // Servo_Cover_1
+    stack_part("Servo_Cover_1", 0.02500000, 0.02500000, 0.00200000, -0.00750000, 0.25000000,0.01800000,0,0,0,true,217,215,202);
+    Update();
+    // Exact STL of 63 source parts: optional comparison layer, initially NOT DRAWN.
+    // Run this variant from the folder containing Phoenix_Reference_Exact.stl.
+    string refMesh=ImportFile("Phoenix_Reference_Exact.stl", IMPORT_STL, "");
+    if(refMesh.length() > 0)
+    {
+        SetGeomName(refMesh,"REFERENCE_EXACT_STL_TOGGLE_FOR_COMPARISON");
+        SetGeomDrawType(refMesh,GEOM_DRAW_NONE);
+        Print("Exact STL loaded as hidden comparison layer.");
+    }
+    Update();
+    SetShowBorders(false);
+    WriteVSPFile("Phoenix_VTOL_Native_With_ExactReference.vsp3", SET_ALL);
+    Print("Wrote Phoenix_VTOL_Native_With_ExactReference.vsp3");
+    while(GetNumTotalErrors()>0)
+    {
+        ErrorObj er=PopLastError();
+        Print("OpenVSP API warning: " + er.GetErrorString());
+    }
+}

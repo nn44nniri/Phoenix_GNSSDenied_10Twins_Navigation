@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TDOC_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Full reset must also work before dependencies or a virtual environment exist.
+if [[ " $* " == *" --factory "* ]]; then
+    factory_reset=false
+    factory_dry_run=()
+    while (($#)); do
+        case "$1" in
+            reset) factory_reset=true ;;
+            --factory) ;;
+            --dry-run) factory_dry_run=(--dry-run) ;;
+            *) printf 'Factory reset accepts only: reset --factory [--dry-run]\n' >&2; exit 2 ;;
+        esac
+        shift
+    done
+    [[ "$factory_reset" == true ]] || { printf 'Use reset --factory\n' >&2; exit 2; }
+    exec python3 -B "$TDOC_ROOT/../tools/reset_bundle.py" "${factory_dry_run[@]}"
+fi
+source "$TDOC_ROOT/configs/environment.sh"
+exec "${PYTHON:-python3}" -m tddt_tdoc.cli "$@"

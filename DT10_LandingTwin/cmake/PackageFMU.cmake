@@ -1,0 +1,18 @@
+# Run only against build-tree staging; never package an old release FMU.
+get_filename_component(archive_dir "${ARCHIVE}" DIRECTORY)
+file(MAKE_DIRECTORY "${archive_dir}")
+file(REMOVE_RECURSE "${STAGE}")
+file(MAKE_DIRECTORY "${STAGE}/binaries/${PLATFORM}")
+file(COPY "${MODEL_XML}" DESTINATION "${STAGE}")
+file(COPY "${RESOURCE_DIR}" DESTINATION "${STAGE}")
+configure_file("${BINARY}" "${STAGE}/binaries/${PLATFORM}/LandingTwin.so" COPYONLY)
+set(tmp "${ARCHIVE}.tmp")
+file(REMOVE "${tmp}")
+execute_process(COMMAND "${CMAKE_COMMAND}" -E tar cf "${tmp}" --format=zip modelDescription.xml binaries resources
+ WORKING_DIRECTORY "${STAGE}" RESULT_VARIABLE rc)
+if(NOT rc STREQUAL "0")
+ file(REMOVE "${tmp}")
+ message(FATAL_ERROR "FMU ZIP creation failed: ${rc}")
+endif()
+file(RENAME "${tmp}" "${ARCHIVE}")
+message(STATUS "Created ${ARCHIVE}")

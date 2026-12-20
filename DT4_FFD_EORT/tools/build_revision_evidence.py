@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Offline structural evidence only; does not grant runtime lease or reliability."""
+import csv,json,pathlib,hashlib,platform,datetime
+P=pathlib.Path(__file__).resolve().parents[1]
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def write(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
+ports={'schema':'DT4-TCCF-offline-contract-draft-0.4','model_version':'DT4-research-partial-0.4.0','execution_scope':'offline research; no TDOC binding or flight control','inputs':[{'name':'geometry_ref','owner':'TerrainTwin','required':['hash','frame','datum','epoch','geometry_error']},{'name':'forcing_ref','owner':'MicroMet','required':['hash','frame','timestamp','unit','validity','uncertainty']}],'outputs':[{'name':'field_ref','owner':'DT4','required':['field_hash','unit','frame','timestamp','source','quality','validity','uncertainty','reliability','provenance']}],'lease_owner':'TDOC/L3.3','lease':None,'runtime_binding':False}
+write(P/'docs/tccf_offline_contract.json',ports)
+for g,c in [('',x) for x in ('dem','phoenix','verification')]+[(g,x) for g in ('extension_runs','field_runs') for x in ('dem','phoenix')]:
+ p=P/'results'/g/c; rows=json.loads((p/'field_manifest.json').read_text());m=json.loads((p/'meta.json').read_text());perf=json.loads((p/'performance.json').read_text());q=json.loads((p/'diagnostic_query.json').read_text());assert all(sha(p/r['value']['field_ref'])==r['value']['field_hash'] for r in rows)
+ # Epistemic profile record: numerical evidence and scope, never infer calibrated probabilities.
+ tep={'profile_id':f'DT4-0.4-{g or "baseline"}-{c}-numerical-only','kind':'candidate Twin Epistemic Profile evidence record; NOT calibrated TEP','model_version':rows[0]['model_version'],'case':c,'geometry':rows[0]['provenance']['geometry'],'forcing':m.get('file_sources') or m['source'],'meta_sha256':sha(p/'meta.json'),'test_log_sha256':sha(P/'results/ctest.log'),'field_manifest_sha256':sha(p/'field_manifest.json'),'numerical_metrics':{'max_div_rms':perf['max_saved_div_rms_s_inv'],'max_relative_flux':perf['max_saved_relative_flux'],'latency_ms':{k:perf[k+'_step_ms'] for k in ('p50','p95','p99')},'sample_count':perf['internal_step_latency_samples']},'resolved_temporal_statistics':q['resolved_statistics'],'validation':{'independent_reference_count':0,'rmse':None,'bias':None,'coverage':None,'calibrated_uncertainty':None,'reliability_prior':None,'reliability_posterior':None},'operational_validity':None,'lease':None,'limitations':['Controlled input; no field truth','Not a TEP calibrated against independent evidence','No timing or contract synchronization with TDOC','Frame is exactly that recorded in metadata']}
+ write(p/'tep_numerical_evidence.json',tep)
+print('Offline TCCF draft and per-case numerical evidence records built; field hashes verified.')

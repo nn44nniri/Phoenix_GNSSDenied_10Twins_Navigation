@@ -1,0 +1,14 @@
+{
+  "revision": "Phoenix-electrical-v2-source-model",
+  "files": {
+    "libraries/SITL/SIM_JSBSim.cpp": {
+      "before_sha256": "c266189df071f2c3e7eb857e9173fa1f7167529fa2b8f8c2ac396e20b558d192",
+      "after_sha256": "be722fd9ca0842468af5442e273bc35214800427fad1467176a0ca0522452118"
+    },
+    "libraries/SITL/SIM_JSBSimBodyRates.h": {
+      "before_sha256": "9d0a7a6b05e83fa9fb304f8f9cefd9b0a2619a601ae08ef9154ef41efb43687a",
+      "after_sha256": "756e5dbc0a7b8501ed02555c5283a0bc49e07d359b78daa5c210687b8f55164e"
+    }
+  },
+  "scope": "AI-assisted SITL-only electrical model, not controller or flight forces"
+}

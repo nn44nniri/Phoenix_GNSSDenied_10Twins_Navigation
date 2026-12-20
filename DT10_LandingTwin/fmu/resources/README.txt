@@ -1,0 +1,1 @@
+FMI 2.0 multi-point shadow contact evaluator, up to 64 active support points on a shared fixed plane. Synthetic defaults, not calibrated Phoenix. Input ENU vectors; quaternion FRD to ENU; SI. k units N/m^alpha, dependent on alpha. Model outputs NaN for unknown values. No flight control or time integration. Instantaneous contact outputs only; not fully FMI conformance validated.

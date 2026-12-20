@@ -1,0 +1,208 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fmiModelDescription fmiVersion="2.0" modelName="EnergyTwin" guid="{c198c5e1-28e1-4397-92d5-44737dc5db05}" variableNamingConvention="flat" numberOfEventIndicators="0">
+  <CoSimulation modelIdentifier="EnergyTwin" canHandleVariableCommunicationStepSize="true" canNotUseMemoryManagementFunctions="true" />
+  <UnitDefinitions>
+    <Unit name="1">
+      <BaseUnit />
+    </Unit>
+    <Unit name="A">
+      <BaseUnit A="1" />
+    </Unit>
+    <Unit name="V">
+      <BaseUnit kg="1" m="2" s="-3" A="-1" />
+    </Unit>
+    <Unit name="K">
+      <BaseUnit K="1" />
+    </Unit>
+    <Unit name="W">
+      <BaseUnit kg="1" m="2" s="-3" />
+    </Unit>
+    <Unit name="Wh">
+      <BaseUnit kg="1" m="2" s="-2" factor="3600" />
+    </Unit>
+    <Unit name="Ah">
+      <BaseUnit A="1" s="1" factor="3600" />
+    </Unit>
+    <Unit name="Ohm">
+      <BaseUnit kg="1" m="2" s="-3" A="-2" />
+    </Unit>
+    <Unit name="F">
+      <BaseUnit kg="-1" m="-2" s="4" A="2" />
+    </Unit>
+    <Unit name="s">
+      <BaseUnit s="1" />
+    </Unit>
+    <Unit name="V_per_K">
+      <BaseUnit kg="1" m="2" s="-3" A="-1" K="-1" />
+    </Unit>
+    <Unit name="VA">
+      <BaseUnit kg="1" m="2" s="-3" />
+    </Unit>
+  </UnitDefinitions>
+  <ModelVariables>
+    <ScalarVariable name="battery_current_A" valueReference="0" causality="input" variability="continuous">
+      <Real unit="A" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="battery_voltage_V" valueReference="1" causality="input" variability="continuous">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="battery_temperature_K" valueReference="2" causality="input" variability="continuous">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="current_quality" valueReference="3" causality="input" variability="continuous">
+      <Real unit="1" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="voltage_quality" valueReference="4" causality="input" variability="continuous">
+      <Real unit="1" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="temperature_quality" valueReference="5" causality="input" variability="continuous">
+      <Real unit="1" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="predicted_dc_power_W" valueReference="6" causality="input" variability="continuous">
+      <Real unit="W" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="auxiliary_power_W" valueReference="7" causality="input" variability="continuous">
+      <Real unit="W" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="soc_est" valueReference="8" causality="output" variability="continuous" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="polarization_V" valueReference="9" causality="output" variability="continuous" initial="calculated">
+      <Real unit="V" />
+    </ScalarVariable>
+    <ScalarVariable name="voltage_pred_V" valueReference="10" causality="output" variability="continuous" initial="calculated">
+      <Real unit="V" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_soc" valueReference="11" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="initial_polarization_V" valueReference="12" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="capacity_Ah" valueReference="13" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Ah" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="R0" valueReference="14" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Ohm" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="R1" valueReference="15" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="Ohm" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="C1" valueReference="16" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="F" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="current_limit_A" valueReference="17" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="A" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="voltage_min_V" valueReference="18" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="soc_min" valueReference="19" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="1" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="temperature_ref_K" valueReference="20" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="max_gap_s" valueReference="21" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="s" start="1" />
+    </ScalarVariable>
+    <ScalarVariable name="current_min_A" valueReference="22" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="A" start="0" />
+    </ScalarVariable>
+    <ScalarVariable name="temperature_min_K" valueReference="23" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="temperature_max_K" valueReference="24" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_0" valueReference="25" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_05" valueReference="26" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_1" valueReference="27" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_slope_0" valueReference="28" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V_per_K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_slope_05" valueReference="29" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V_per_K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_slope_1" valueReference="30" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V_per_K" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="voltage_residual_V" valueReference="31" causality="output" variability="continuous" initial="calculated">
+      <Real unit="V" />
+    </ScalarVariable>
+    <ScalarVariable name="power_observed_W" valueReference="32" causality="output" variability="continuous" initial="calculated">
+      <Real unit="W" />
+    </ScalarVariable>
+    <ScalarVariable name="energy_delivered_Wh" valueReference="33" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Wh" />
+    </ScalarVariable>
+    <ScalarVariable name="covered_s" valueReference="34" causality="output" variability="continuous" initial="calculated">
+      <Real unit="s" />
+    </ScalarVariable>
+    <ScalarVariable name="energy_coverage" valueReference="35" causality="output" variability="continuous" initial="calculated">
+      <Real unit="1" />
+    </ScalarVariable>
+    <ScalarVariable name="ocv_energy_est_Wh" valueReference="36" causality="output" variability="continuous" initial="calculated">
+      <Real unit="Wh" />
+    </ScalarVariable>
+    <ScalarVariable name="current_cap_est_A" valueReference="37" causality="output" variability="continuous" initial="calculated">
+      <Real unit="A" />
+    </ScalarVariable>
+    <ScalarVariable name="power_pred_W" valueReference="38" causality="output" variability="continuous" initial="calculated">
+      <Real unit="W" />
+    </ScalarVariable>
+    <ScalarVariable name="power_uncertainty_W" valueReference="39" causality="output" variability="continuous" initial="calculated">
+      <Real unit="W" />
+    </ScalarVariable>
+    <ScalarVariable name="balance_W" valueReference="40" causality="output" variability="continuous" initial="calculated">
+      <Real unit="W" />
+    </ScalarVariable>
+    <ScalarVariable name="sigma_V" valueReference="41" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="V" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="sigma_I" valueReference="42" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="A" start="NaN" />
+    </ScalarVariable>
+    <ScalarVariable name="cov_VI" valueReference="43" causality="parameter" variability="fixed" initial="exact">
+      <Real unit="VA" start="NaN" />
+    </ScalarVariable>
+  </ModelVariables>
+  <ModelStructure>
+    <Outputs>
+      <Unknown index="9" />
+      <Unknown index="10" />
+      <Unknown index="11" />
+      <Unknown index="32" />
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="37" />
+      <Unknown index="38" />
+      <Unknown index="39" />
+      <Unknown index="40" />
+      <Unknown index="41" />
+    </Outputs>
+    <InitialUnknowns>
+      <Unknown index="9" />
+      <Unknown index="10" />
+      <Unknown index="11" />
+      <Unknown index="32" />
+      <Unknown index="33" />
+      <Unknown index="34" />
+      <Unknown index="35" />
+      <Unknown index="36" />
+      <Unknown index="37" />
+      <Unknown index="38" />
+      <Unknown index="39" />
+      <Unknown index="40" />
+      <Unknown index="41" />
+    </InitialUnknowns>
+  </ModelStructure>
+</fmiModelDescription>
