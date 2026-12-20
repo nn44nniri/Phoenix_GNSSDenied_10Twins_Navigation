@@ -7,7 +7,7 @@ vehicle/model definitions, schemas and relative source links are included.
 Clone the source repository with an account that has access:
 
 ```bash
-git clone https://github.com/nn44nniri/Phoenix_GNSSDenied_10Twin_Navigation_v1.git
+git clone https://github.com/nn44nniri/Phoenix_GNSSDenied_10Twins_Navigation.git Phoenix_GNSSDenied_10Twin_Navigation_v1
 cd Phoenix_GNSSDenied_10Twin_Navigation_v1
 ```
 
