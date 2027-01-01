@@ -6,7 +6,7 @@ bundle. Run commands from its root. The experiment profile is
 
 ## One command for the complete sequence
 
-The currently committed script enables the complete sequence: initial reset,
+The currently committed script preserves existing products (`RUN_RESET=0`) and enables
 all preparation/build/data stages, Offline training and Online guidance. Final
 reset is disabled so working products remain available. Review these editable
 switches before starting:
@@ -25,7 +25,8 @@ RUN_ONLINE=1
 RUN_RESET_AFTER=0
 ```
 
-With those stages enabled:
+The block above opts into a fresh start. Leave `RUN_RESET=0` to preserve existing
+state. With those stages enabled:
 
 ```bash
 cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twins_Navigation
@@ -83,6 +84,50 @@ the switch in the file. Disabled switches remain disabled within a selected
 range. `--dry-run` creates no environment, logs or other products. The legacy
 `./tddt workflow` interface remains available separately and does not read these
 editable `RUN_*` switches. Run `./run_all.sh` to use your edited stages.
+
+### Persistent Online learning and episode comparison
+
+`RUN_RESET=0` preserves existing knowledge. Use `--from online` for subsequent
+batches so preparation, dataset replacement and Offline retraining are skipped.
+Explicit factory reset still removes all working knowledge; archived reports
+remain outside the bundle. Initial calibration, plant position and command/session
+identities are fresh for each flight; learned model parameters are separate.
+
+Online episodes now persist two existing adaptations: per-phase electrical
+hold-predictor bias and the bounded sensor-only disturbance model. Only qualified
+Layer7 updates actually consumed by a later Layer2/model tick are saved. Pending
+or rejected feedback is excluded. A failed mission with qualified consumed
+feedback may publish that feedback while retaining FAIL mission status. A startup
+failure with no consumed feedback preserves the last accepted learned state.
+
+Versioned records are in `runtime/profiles/<profile>/knowledge/online/runs/`,
+with an atomic `latest.json` pointer. Each record includes parent hash, generation,
+source run and consumption receipts. Reuse requires the exact Offline knowledge,
+model and forcing identity; mismatched records remain stored but are not applied.
+Offline SETD and its handoff are never overwritten by Online learning. This does
+not guarantee monotonically improving flight results or transfer navigation pose
+or unqualified simulator-truth observations between flights.
+
+This code update changes model identity. Existing Offline knowledge is retained,
+but must be revalidated by one Offline training invocation before the new Online
+code runs. With the Offline and Online switches enabled and existing builds/data:
+
+```bash
+./run_all.sh --from offline --offline-runs 1 --online-runs 3 --no-reset-after
+```
+
+After a compatible Offline handoff exists, subsequent batches use:
+
+```bash
+./run_all.sh --from online --online-runs 3 --no-reset-after
+```
+
+`RUN_REPORTS.html` compares individual mission status, actual goal error and
+consumed/published Online generations. Every archived run also contains
+`ONLINE_LEARNING.json` and its original Native evidence. Report generation now
+finishes diagnostics even when failure occurs before the first completed cycle;
+missing activity is explicitly unavailable. Lazy specialist initialization runs
+DISARMED before ARM, and the 300 ms observation-age gate is unchanged.
 
 ### Repeated Offline and Online executions
 
@@ -181,7 +226,7 @@ stage returns a nonzero exit status and blocks subsequent stages. Python
 requirements are installed in bundle-local environments; install the system
 prerequisites below once before starting the complete run.
 
-**With the default `RUN_RESET=1`, execution first deletes existing generated state.**
+**With `RUN_RESET=1`, execution first deletes existing generated state. The current default is `0`.**
 Enabled stages run in the following order:
 
 | Order | Stage | Work performed |

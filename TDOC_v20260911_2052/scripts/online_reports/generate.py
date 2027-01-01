@@ -397,7 +397,15 @@ def generate(source, out, *, evidence=None, config=None):
         build_views(out,rows,result,summary,config,_page,evidence)
     if dec_report:
         from .twin_activity import build as build_activity
-        build_activity(out,rows,result,summary)
+        if rows:
+            build_activity(out,rows,result,summary)
+        else:
+            summary['activity_report']={'status':'UNAVAILABLE','reason':'No recorded mission cycles; startup/control failed before first completed cycle','completed_command_loops':0}
+            write_json(out/'TWIN_ACTIVITY_METRICS.json',summary['activity_report'])
+            from .twin_activity import PAGES as activity_pages
+            summary.setdefault('report_pages',{}).update(activity_pages)
+            for name,title in activity_pages.items():
+                (out/name).write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>'+title+'</title><h1>'+title+'</h1><p>Unavailable: no completed mission cycles were recorded. The mission remains FAIL; no activity or successful command loops are inferred.</p><a href="MISSION_MANAGEMENT_DASHBOARD.html">Mission dashboard</a></html>')
     equivalence = _coverage(out, offline_root)
     write_json(out / 'REPORT_EQUIVALENCE.json', equivalence)
     write_json(out / 'MISSION_SUMMARY.json',clean(summary))

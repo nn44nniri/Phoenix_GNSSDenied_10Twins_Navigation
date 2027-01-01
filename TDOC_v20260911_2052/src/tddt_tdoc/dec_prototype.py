@@ -177,6 +177,7 @@ class PrototypeTwins:
         region=json.loads((cfg.package_root/'region/region_v1.geojson').read_text());goal=next(f['geometry']['coordinates'] for f in region['features'] if f['properties'].get('feature_role')=='destination')
         az,_,dist=Geod(ellps='WGS84').inv(origin['longitude_deg'],origin['latitude_deg'],*goal[:2]);self.goal_ne=[dist*math.cos(math.radians(az)),dist*math.sin(math.radians(az))];self.energy_budget=None
         self.learned_prior=deepcopy(learned_prior);self.prior_phases=set();self.prior_receipts=[]
+        self.online_phase_updates={}
 
     def _host(self,tid,key=None,parameters=None,inputs=None):
         name=key or tid
@@ -261,15 +262,17 @@ class PrototypeTwins:
 
     def step(self,nav,wing,climate,observations,phase,transaction_id,wing_fmu=None):
         now=float(nav['time_s']);p=nav['position_ned_m'];self.coupling_receipts=[]
+        if self.learned_prior and phase not in self.prior_phases and phase in self.learned_prior['phase_power_bias_W']:
+            self.power_bias_W=float(self.learned_prior['phase_power_bias_W'][phase]);self.prior_phases.add(phase)
+            self.prior_receipts.append({'phase':phase,'consumer_transaction_id':transaction_id,
+                'knowledge_hash':self.learned_prior['knowledge_hash'],'power_bias_W':self.power_bias_W,
+                'online_knowledge_hash':(self.learned_prior.get('online_knowledge_consumed') or {}).get('knowledge_hash') if phase in self.learned_prior.get('online_phase_power_names',[]) else None})
         if self.next_feedback is not None:
             f=self.next_feedback;self.next_feedback=None
             if f['feedback_id'] not in self.seen_feedback:
                 self.seen_feedback.add(f['feedback_id']);self.power_bias_W=f['power_bias_W'];self.feedback_version+=1
                 self.feedback_consumed.append({'feedback_id':f['feedback_id'],'consumer_transaction_id':transaction_id,'version':self.feedback_version})
-        if self.learned_prior and phase not in self.prior_phases and phase in self.learned_prior['phase_power_bias_W']:
-            self.power_bias_W=float(self.learned_prior['phase_power_bias_W'][phase]);self.prior_phases.add(phase)
-            self.prior_receipts.append({'phase':phase,'consumer_transaction_id':transaction_id,
-                'knowledge_hash':self.learned_prior['knowledge_hash'],'power_bias_W':self.power_bias_W})
+                self.online_phase_updates[phase]={'power_bias_W':self.power_bias_W, 'feedback_id':f['feedback_id'], 'consumer_transaction_id':transaction_id}
         # Electrical accounting uses a single terminal-bus V/I packet. No SoC,
         # initial state, temperature or electrochemical parameters are invented.
         previous_propulsion=deepcopy(self.packets.get('DT6'))
@@ -436,6 +439,8 @@ class PrototypeTwins:
 
     def summary(self):
         return {'offline_knowledge_consumed':{'knowledge_hash':self.learned_prior.get('knowledge_hash'),'source_run_id':self.learned_prior.get('source_run_id'),'setd_package_id':self.learned_prior.get('setd_package_id'),'phase_receipts':self.prior_receipts} if self.learned_prior else None,
+            'online_knowledge_consumed':(self.learned_prior or {}).get('online_knowledge_consumed'),
+            'online_phase_updates':self.online_phase_updates,
             'produced_packets':self.counts,'consumed_relations':self.consumed,
             'specialist_feedback_consumed':self.feedback_consumed,'feedback_version':self.feedback_version,
             'FMI_timing_s':{tid:{'samples':len(a),'p50':float(np.percentile(a,50)),

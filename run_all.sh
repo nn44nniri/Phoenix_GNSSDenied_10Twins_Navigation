@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 # ===== EDIT HERE: 1 = run, 0 = skip =====
-RUN_RESET=1                  # Initial factory reset. Disable to reuse products.
+RUN_RESET=0                  # Preserve learned state. Set 1 only for a fresh start.
 RUN_BOOTSTRAP=1              # Create environment and install Python requirements.
 RUN_REFERENCE=1              # Source-defined Layer4 reference model.
 RUN_TWINS=1                  # Canonical FMUs and all ten profile FMUs.
@@ -25,7 +25,7 @@ TERRAIN_GRID_N=6
 
 # Complete sequential invocations; no rebuild/download/reset BETWEEN repeats.
 OFFLINE_RUNS=1
-ONLINE_RUNS=1
+ONLINE_RUNS=3
 CONTINUE_ONLINE_FAILURE=1    # Try remaining Online runs; batch still returns FAIL.
 SAVE_RUN_REPORTS=1           # Keep full run trees outside the reset boundary.
 

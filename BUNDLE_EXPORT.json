@@ -64,7 +64,7 @@
     "compiled_code_files": 0,
     "dataset_files_by_format": 0,
     "files_over_100MiB": 0,
-    "source_files_and_links": 27179,
+    "source_files_and_links": 27181,
     "english_markdown_files": 784,
     "valid_relative_internal_symlinks": 14,
     "root_launcher": {
@@ -90,6 +90,16 @@
       "full_missions_reexecuted": false,
       "existing_offline_handoff": "READY",
       "external_full_run_retention": true
+    },
+    "persistent_online_learning": {
+      "verified_on": "2027-01-01",
+      "targeted_tests_passed": 44,
+      "repetition_tests_passed": 9,
+      "shell_tests_passed": 12,
+      "real_native_mission_reexecuted": false,
+      "existing_data_reset": false,
+      "original_failed_mission_result_unchanged": true,
+      "offline_revalidation_required_after_source_update": true
     }
   },
   "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",

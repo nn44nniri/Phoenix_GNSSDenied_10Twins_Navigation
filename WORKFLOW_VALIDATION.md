@@ -251,3 +251,46 @@ by default, with configurable repetition and external full-report retention.
 Nine controlled repetition tests and twelve shell tests passed for this release
 candidate, together with Bash syntax and source-inventory checks. No full
 training, Native mission or real reset was executed during release preparation.
+
+## Persistent Online adaptation and failed-episode reporting — 2027-01-01
+
+The user's real three-episode batch recorded 4,500 cycles in episode 1, then
+failed on episode 2's first cycle: the measured precommand observation age was
+0.380214 s, including 0.272310 s in specialist models. The 0.300 s freshness
+limit is unchanged. Specialist lazy initialization now runs with measured
+stationary inputs while DISARMED, before ARM. Startup ownership is retained
+through GUI readiness timeouts so the existing cleanup path stops only the
+owned Native session. Episode 3 also logged JSBSim control-socket startup failure,
+which explains its missing FCU heartbeat; that simulator startup race has not
+been independently reproduced or changed by this patch. This addresses the observed cold-start delay; a new full
+Native mission has not yet established the resulting flight timing.
+
+Qualified Layer7 electrical and bounded sensor-only disturbance updates now
+persist only after actual Layer2/model consumption. Online records include
+parent hashes, generations, phase values and consumption receipts, bound to
+Offline knowledge hash, model ID and forcing hash. Empty failed episodes never
+replace accepted knowledge. The immutable Offline SETD/handoff is preserved.
+The current source change invalidates old model compatibility: one new Offline
+training invocation without reset is needed before Online. Historical knowledge
+and reports remain stored; incompatible state is not silently applied.
+
+The initial reset default is now zero; the user's three-Online-run count is
+preserved. Subsequent batches should use `--from online` to avoid rebuilding,
+replacing forcing or retraining Offline. Per-run archives retain learning
+snapshots; the all-attempt index displays goal error and consumed/published
+knowledge generations. This is model adaptation, without a claim of guaranteed
+monotonic flight improvement, sensor-pose transfer or physical qualification.
+
+Forty-four targeted learning, prototype, sensor-contract and Native-session tests
+passed, as did nine repetition tests and twelve shell tests (65 total controlled
+tests). Zero-cycle failed-prototype reporting is covered. The broader historical
+reporting suite could not complete because the source export lacks
+`tests/fixtures/online_native_report_cycle.json`; an unrelated legacy fake Layer5
+adapter test also rejects current model compatibility. Neither limitation was
+bypassed. No real reset, Offline training or Native flight was run for this fix.
+
+Episode 2's diagnostic report was regenerated from the original archived raw
+Native evidence into `mission_repaired/`. Its Native MISSION_RESULT hash was
+verified unchanged, its qualification remains FAIL, and the original batch's
+RUN_REPORTS.html now links the repaired report. Batch evidence remains outside
+the bundle under `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`.

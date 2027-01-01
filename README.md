@@ -12,9 +12,9 @@ cd Phoenix_GNSSDenied_10Twins_Navigation
 ```
 
 Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
-individual CLI commands. The current `run_all.sh` enables the complete sequence,
-starting with reset and ending with Offline training and Online guidance. Final
-reset is disabled. Review the editable stage switches in SETUP.md, then use the
+individual CLI commands. The current `run_all.sh` enables the preparation and execution sequence,
+with initial reset disabled to preserve knowledge, followed by Offline training
+and Online guidance. Final reset is disabled. Review the editable stage switches in SETUP.md, then use the
 executable script in the bundle root:
 
 ```bash
@@ -51,8 +51,8 @@ dataset acquisition. Resource packaging uses the accepted compiled libraries.
 
 `--reset-after` cleans in-bundle generated state at completion or failure;
 externally saved run trees remain available. To retain results
-for inspection, use `./run_all.sh`. The default starts with a full reset;
-set `RUN_RESET=0` to reuse existing products. Stage logs and `RESULT.json` are stored outside the bundle under
+for inspection, use `./run_all.sh`. Initial reset is disabled by default to preserve knowledge;
+set `RUN_RESET=1` only for a fresh start. Stage logs and `RESULT.json` are stored outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`. Actual validation outcomes
 are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).
 
@@ -104,3 +104,8 @@ The workflow does not commit or publish a repository.
 All delivered Markdown content is English. Legacy `_FA` filenames remain stable
 for compatibility with existing links and configuration references. See
 [DOCUMENTATION_TRANSLATION.md](DOCUMENTATION_TRANSLATION.md) for translation scope.
+
+Online runs retain qualified consumed electrical and sensor-only disturbance
+adaptations in versioned profile knowledge. Use `--from online` for subsequent
+batches; SETUP.md explains the one-time Offline revalidation required after a
+control-source update, generation comparison and immutable Offline preservation.

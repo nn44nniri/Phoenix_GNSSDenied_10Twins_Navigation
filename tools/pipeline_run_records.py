@@ -41,7 +41,7 @@ def publish(logs, entries):
         dashboard = item.get('dashboard')
         link = ('<a href="' + html.escape(os.path.relpath(dashboard, logs), quote=True) + '">Open full report</a>') if dashboard else 'No completed dashboard'
         rows.append('<tr>' + ''.join('<td>' + html.escape(str(item.get(k, ''))) + '</td>'
-                    for k in ('stage', 'iteration', 'status', 'mission_status', 'reports_complete')) +
+                    for k in ('stage', 'iteration', 'status', 'mission_status', 'reports_complete', 'actual_goal_error_m', 'online_prior_generation', 'online_published_generation')) +
                     '<td>' + link + '</td><td><a href="' + html.escape(item['log_name'], quote=True) + '">Log</a></td></tr>')
     (logs / 'RUN_REPORTS.html').write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Repeated run reports</title>'
@@ -49,7 +49,7 @@ def publish(logs, entries):
         'FAIL results remain FAIL; latest-report aliases are only shortcuts. '
         'Archived full report trees survive factory reset.</p><table border="1">'
         '<tr><th>Stage</th><th>Iteration</th><th>Command</th><th>Mission</th>'
-        '<th>Reports complete</th><th>Dashboard</th><th>Stage log</th></tr>' + ''.join(rows) + '</table>')
+        '<th>Reports complete</th><th>Actual goal error [m]</th><th>Online prior generation</th><th>Published generation</th><th>Dashboard</th><th>Stage log</th></tr>' + ''.join(rows) + '</table>')
 
 
 def preserve_tree(source, destination):
@@ -132,6 +132,16 @@ def record(phase, logs, base, stage, iteration, total, code=0, archive=True):
                 entry['reports_complete'] = dashboard.is_file() and (mission / 'REPORT_MANIFEST.json').is_file()
                 entry['dashboard'] = str(dashboard) if dashboard.is_file() else None
                 entry['mission_status'] = summary.get('mission_status', (summary.get('qualification') or {}).get('status', 'UNKNOWN'))
+                result = read_json(target/'evidence/native/MISSION_RESULT.json')
+                learning = result.get('online_learning') or {}
+                consumed = learning.get('consumed') or {}
+                published = learning.get('published') or {}
+                entry.update(actual_goal_error_m=result.get('actual_goal_error_m'),
+                    online_prior_generation=consumed.get('generation'),
+                    online_published_generation=published.get('generation'),
+                    online_learning=learning)
+                if learning:
+                    write_json(target/'ONLINE_LEARNING.json', learning)
             # Preserve the shared Offline workflow summary for THIS iteration;
             # the main training command overwrites that file on its next run.
             if stage == 'offline':

@@ -396,8 +396,10 @@ class Layer6OnlineAdapter:
             stage="stack_start"
             client = self._get_client()
             if self._option("start_if_needed", True) and not client.stack_responding():
-                client.ensure_stack_started(timeout=float(self._option("startup_timeout_s", 30.0)))
-                self._owns_stack = bool(getattr(client,'_owned_native_session',None))
+                try:
+                    client.ensure_stack_started(timeout=float(self._option("startup_timeout_s", 30.0)))
+                finally:
+                    self._owns_stack = bool(getattr(client,'_owned_native_session',None))
             stage="mavlink_connect"
             event("layer6.prepare.stage",stage=stage)
             client.ensure_mavlink(timeout=float(self._option("startup_timeout_s", 30.0)))

@@ -112,6 +112,7 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
         'inner_FCU_attitude_backend':'AP_NavEKF3 with IMU/mag/baro; never MESA observation',
         'route_profile':'VTOL translation; no wing-borne phase certification'}
     result['requested_hover_seconds']=hover_seconds
+    online_state=None;online_identity=None;motion_updates={};motion_phases=set()
     pending={};next_feedback=None;pending_energy_policy=None;pending_energy_tx=None;accepted=0;consumed=0;cycles=0;last_tx=None
     try:
         ready=l6.prepare_online_transport_session()
@@ -146,7 +147,11 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
         from .dec_prototype import enabled,PrototypeTwins
         if enabled(cfg):
             from .dec_training import load_phase_prior
-            prototype=PrototypeTwins(cfg,origin,sid,learned_prior=load_phase_prior(cfg,adapter=legacy_l5))
+            from .online_learning import context,load,apply
+            offline_prior=load_phase_prior(cfg,adapter=legacy_l5)
+            online_identity=context(offline_prior,binding)
+            online_state=load(cfg.runtime_root,online_identity)
+            prototype=PrototypeTwins(cfg,origin,sid,learned_prior=apply(offline_prior,online_state))
         deadline=time.monotonic()+8
         while time.monotonic()<deadline:
             try:measurements,samples,validation=io.sample(-1.);initial_time=samples[-1]['plant_time_s'];break
@@ -179,6 +184,21 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
             energy_preflight=preflight(prototype.profile,distance,route_speed,altitude);result['energy_preflight']=energy_preflight
             if not energy_preflight['sufficient']:raise RuntimeError('Mission energy preflight: insufficient declared usable budget')
         result['goal_lonlat']=goal;result['route_distance_m']=distance;result['cruise_height_above_launch_m']=altitude
+        # Initialize lazy specialist FMUs/terrain work while DISARMED using real
+        # stationary measurements. Keep the 300ms observation gate unchanged.
+        if prototype:
+            measurements,samples,validation=io.sample(twins.last)
+            if validation['HEARTBEAT']['data']['base_mode']&128:
+                raise ValueError('specialist initialization requires DISARMED')
+            nav=twins.step(measurements,samples)
+            observations=io.specialist_samples()
+            observations['HIGHRES_IMU']=measurements['HIGHRES_IMU']
+            observations['VFR_HUD']={'wire_sha256':measurements['AIRSPEED']['wire_sha256'],
+                'data':{'airspeed':measurements['AIRSPEED']['airspeed_m_s']}}
+            wing=twins.wing_packet(nav,(validation.get('SERVO_OUTPUT_RAW') or {}).get('data') or {})
+            started=time.monotonic()
+            prototype.step(nav,wing,climate.value,observations,'preflight',run_id+'-specialist-init',wing_fmu=twins.wing.fmu)
+            result['specialist_initialization']={'before_ARM':True,'wall_s':time.monotonic()-started}
         arm_health=session_health(sid)
         if not arm_health['ok'] or not arm_health['panels']['evidence'].get('physical_map',{}).get('ready'):
             raise RuntimeError('six live panels including physical simulator map required before ARM')
@@ -212,7 +232,15 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
                     specialist['HIGHRES_IMU']=measurements['HIGHRES_IMU']
                     specialist['VFR_HUD']={'wire_sha256':measurements['AIRSPEED']['wire_sha256'],'data':{'airspeed':measurements['AIRSPEED']['airspeed_m_s']}}
                 if prototype:measurements=prototype.ingress(measurements,specialist,samples[-1]['plant_time_s'] if samples else twins.last)
+                if online_state and phase not in motion_phases:
+                    seed=online_state.get('phase_disturbance_ned_m_s2',{}).get(phase)
+                    if seed is not None:twins.model['disturbance_ned_m_s2']=list(seed)
+                    motion_phases.add(phase)
+                applied_feedback=next_feedback
                 nav=twins.step(measurements,samples,next_feedback);next_feedback=None
+                if applied_feedback and nav['feedback_consumed']==applied_feedback['route_hash']:
+                    motion_updates[phase]={'disturbance_ned_m_s2':list(twins.model['disturbance_ned_m_s2']),
+                        'feedback_id':applied_feedback['route_hash'],'consumer_transaction_id':tx}
                 stage_times['ingress_navigation']=time.monotonic()-stage_time;stage_time=time.monotonic()
                 p=np.array(nav['position_ned_m']);v=np.array(nav['velocity_ned_m_s']);height=-p[2]
                 climate.point=(*p,nav['time_s'])
@@ -370,7 +398,17 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
             result['health_observer']=health_observer.close()
             if not result['health_observer']['joined']:result.update(status='FAIL',error='Native health observer did not stop')
         if prototype:
-            result['DEC_TDDT']=prototype.summary();prototype.close()
+            result['DEC_TDDT']=prototype.summary()
+            try:
+                from .online_learning import save
+                learned=save(cfg.runtime_root,online_identity,online_state,run_id,
+                    prototype.online_phase_updates,result['status'],motion_updates=motion_updates)
+                result['online_learning']={'consumed':(prototype.learned_prior or {}).get('online_knowledge_consumed'),
+                    'published':learned,'offline_modified':False}
+            except Exception as exc:
+                result['online_learning']={'error':repr(exc),'offline_modified':False}
+                result['status']='FAIL'
+            prototype.close()
         if dec_shadow:
             try:dec_shadow.close()
             except Exception as exc:result['dec_shadow_close_error']=repr(exc)
