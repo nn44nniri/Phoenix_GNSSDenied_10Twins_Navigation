@@ -4,15 +4,15 @@ set -Eeuo pipefail
 
 # ===== EDIT HERE: 1 = run, 0 = skip =====
 RUN_RESET=1                  # Initial factory reset. Disable to reuse products.
-RUN_BOOTSTRAP=0              # Create environment and install Python requirements.
-RUN_REFERENCE=0              # Source-defined Layer4 reference model.
-RUN_TWINS=0                  # Canonical FMUs and all ten profile FMUs.
-RUN_FLIGHTSTACK=0            # ArduPlane/JSBSim source builds and Native dependencies.
-RUN_LAYERS=0                 # First-party Python compilation/import checks.
-RUN_DATASETS=0               # Internet sources and dataset construction.
-RUN_PROTOTYPE=0              # Resource packaging; no new compilation.
-RUN_OFFLINE=0                # Independent Offline training AND its reports.
-RUN_ONLINE=0                 # Full Native Online guidance AND its reports.
+RUN_BOOTSTRAP=1              # Create environment and install Python requirements.
+RUN_REFERENCE=1              # Source-defined Layer4 reference model.
+RUN_TWINS=1                  # Canonical FMUs and all ten profile FMUs.
+RUN_FLIGHTSTACK=1            # ArduPlane/JSBSim source builds and Native dependencies.
+RUN_LAYERS=1                 # First-party Python compilation/import checks.
+RUN_DATASETS=1               # Internet sources and dataset construction.
+RUN_PROTOTYPE=1              # Resource packaging; no new compilation.
+RUN_OFFLINE=1                # Independent Offline training AND its reports.
+RUN_ONLINE=1                 # Full Native Online guidance AND its reports.
 RUN_RESET_AFTER=0            # Final cleanup; externally saved reports survive.
 
 # ===== EDIT HERE: stage parameters =====

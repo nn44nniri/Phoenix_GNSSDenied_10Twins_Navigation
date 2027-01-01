@@ -6,10 +6,10 @@ bundle. Run commands from its root. The experiment profile is
 
 ## One command for the complete sequence
 
-The currently committed script selects **reset only**: `RUN_RESET=1` and the
-nine preparation/training/Online stage switches are `0`. Running it unchanged
-cleans generated state without rebuilding or running a mission. To enable the
-complete sequence, first edit its top-level switches as follows:
+The currently committed script enables the complete sequence: initial reset,
+all preparation/build/data stages, Offline training and Online guidance. Final
+reset is disabled so working products remain available. Review these editable
+switches before starting:
 
 ```bash
 RUN_RESET=1
@@ -25,7 +25,7 @@ RUN_ONLINE=1
 RUN_RESET_AFTER=0
 ```
 
-After enabling those stages:
+With those stages enabled:
 
 ```bash
 cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twins_Navigation

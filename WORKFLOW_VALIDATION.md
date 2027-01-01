@@ -240,3 +240,14 @@ actual switches rather than claiming a full run. Controlled test fixtures enable
 the stages under test explicitly, independent of editable user settings. All
 nine repetition tests and twelve shell tests passed again; only controlled
 fixtures and dry-run previews were executed, with no real reset or mission.
+
+## v1.1.0 release preparation — 2027-01-01
+
+The user's subsequent stage edits re-enable all nine preparation/training/Online
+stages while retaining initial reset and disabling final reset. The earlier
+reset-only publication above is historical; README.md and SETUP.md now describe
+the current complete sequence. Counters remain one Offline and one Online run
+by default, with configurable repetition and external full-report retention.
+Nine controlled repetition tests and twelve shell tests passed for this release
+candidate, together with Bash syntax and source-inventory checks. No full
+training, Native mission or real reset was executed during release preparation.

@@ -12,11 +12,10 @@ cd Phoenix_GNSSDenied_10Twins_Navigation
 ```
 
 Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
-individual CLI commands. The current `run_all.sh` stage selection is **reset
-only**: `RUN_RESET=1` and all nine preparation/training/Online switches are `0`.
-Running it unchanged deletes generated state without rebuilding. To run the
-complete sequence, first enable those stages using the switch block in SETUP.md,
-then use the executable script in the bundle root:
+individual CLI commands. The current `run_all.sh` enables the complete sequence,
+starting with reset and ending with Offline training and Online guidance. Final
+reset is disabled. Review the editable stage switches in SETUP.md, then use the
+executable script in the bundle root:
 
 ```bash
 ./run_all.sh --dry-run
