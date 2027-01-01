@@ -119,8 +119,10 @@ recreates them from the delivered sources.
 The working directory was renamed to `Phoenix_GNSSDenied_10Twins_Navigation`
 to match the GitHub repository. The atomic rename preserved every inventoried
 source byte, baseline directory, all 14 internal relative symlinks, and the Git
-repository before the current-path documentation was updated. The package's
-versioned release identity and its provenance policy remain consistent.
+repository before the current-path documentation was updated. That relocation
+checked agreement between the two metadata release fields, but omitted the
+actual runtime requirement that they also equal the directory name. This caused
+the later Offline failure corrected in the identity section below.
 
 The workflow dry-run and dependency-free TDOC factory-reset CLI resolved the
 new root. The actual `environment_fixed.sh` used by the workflow resolved all
@@ -176,3 +178,28 @@ English instructions document direct editing, prerequisite reuse, report paths
 and optional cleanup. Final source-only checks and test receipts are outside
 the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/editable_pipeline_20270101/`.
+
+## Release identity correction after rename — 2027-01-01
+
+Actual execution `20270101_085301_19964` passed reset, dependencies, reference,
+all FMU/Native/Python builds, all dataset preparation and prototype packaging.
+Offline then stopped before training with `run_provenance_invalid`: the directory
+was `Phoenix_GNSSDenied_10Twins_Navigation`, but both root metadata release fields
+still named `Phoenix_GNSSDenied_10Twin_Navigation_v1`.
+
+`MANIFEST.json` and `PROVENANCE_POLICY.json` now use the current directory name.
+The existing mismatch rejection remains active. A cheap equivalent check in
+`run_all.sh` catches this condition before expensive or destructive stages when
+Offline/Online is enabled. Twelve shell tests and eight provenance tests passed,
+including rejection of a mismatched identity and agreement of the actual root,
+manifest and policy. Actual `_pin_run_provenance` and the orchestrator's Offline
+preflight both passed using the user's prepared products.
+
+This repair did not reset, rebuild or download data, and did not re-label the
+failed execution or seal old learned knowledge. Full training/Native guidance
+was not re-executed during this identity repair. The supported continuation is
+`./run_all.sh --from offline --no-reset-after`. Runtime/data products remain in
+the local working tree; only known source-file inventory entries were updated,
+so generated products were not added to the transferable source inventory.
+Receipts are outside the bundle under
+`../_validation/Phoenix_GNSSDenied_10Twins_Navigation/release_identity_fix_20270101/`.

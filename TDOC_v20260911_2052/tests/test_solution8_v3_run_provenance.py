@@ -55,6 +55,8 @@ def test_solution8_root_manifest_release_matches_extracted_root():
     manifest = json.loads((root/'MANIFEST.json').read_text())
     assert manifest['release'] == root.name
     assert manifest['release'] == TDOC.parent.name
+    policy = json.loads((root/'PROVENANCE_POLICY.json').read_text())
+    assert policy['release'] == root.name
 
 
 def test_solution8_current_authority_files_do_not_name_solution4_v2():

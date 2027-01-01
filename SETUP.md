@@ -127,6 +127,29 @@ outside the bundle:
 ./run_all.sh --reset-after --logs-dir /absolute/path/to/new-validation-directory
 ```
 
+## Continue after a folder/release identity error
+
+Offline/Online provenance requires the bundle directory name and the `release`
+fields in root `MANIFEST.json` and `PROVENANCE_POLICY.json` to agree. The current
+name is `Phoenix_GNSSDenied_10Twins_Navigation`. If renaming a future copy, update
+both release fields consistently; do not disable the provenance check. The shell
+pipeline checks this identity before reset/install/build/download when Offline
+or Online is enabled.
+
+The earlier folder rename retained the old release fields and could stop Offline
+with `run_provenance_invalid` / `bundle_release_manifest_release_mismatch`. The
+current source corrects those fields. If preparation has already completed and
+your generated data/build products are retained, continue without resetting or
+repeating downloads:
+
+```bash
+./run_all.sh --from offline --no-reset-after
+```
+
+This runs Offline and Online according to their existing `RUN_*` switches and
+retains reports. The original failed execution remains recorded as a failed
+attempt; the next execution produces fresh provenance and training knowledge.
+
 ## Machine prerequisites
 
 The source-build workflow targets Linux; this bundle's Native setup is tested on

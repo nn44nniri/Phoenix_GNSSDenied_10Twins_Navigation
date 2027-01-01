@@ -132,6 +132,25 @@ class EditablePipelineTests(unittest.TestCase):
             self.assertIsNone(summary)
             self.assertFalse(inside.exists())
 
+    def test_identity_mismatch_is_detected_before_any_pipeline_operation(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / 'renamed_bundle'
+            folder.mkdir()
+            (folder / 'MANIFEST.json').write_text(json.dumps({'release': 'old_bundle'}))
+            (folder / 'PROVENANCE_POLICY.json').write_text(json.dumps({'release': 'old_bundle'}))
+            code = 'source "$1"; bundle_dir="$2"; bootstrap_python=/usr/bin/python3; validate_release_identity'
+            result = subprocess.run(['bash', '-c', code, 'identity-check', str(SCRIPT), str(folder)],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Release identity mismatch before execution', result.stderr)
+            self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                             ['MANIFEST.json', 'PROVENANCE_POLICY.json'])
+            for name in ('MANIFEST.json', 'PROVENANCE_POLICY.json'):
+                (folder / name).write_text(json.dumps({'release': folder.name}))
+            result = subprocess.run(['bash', '-c', code, 'identity-check', str(SCRIPT), str(folder)],
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_compilation_gate_and_reset_environment_selection(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

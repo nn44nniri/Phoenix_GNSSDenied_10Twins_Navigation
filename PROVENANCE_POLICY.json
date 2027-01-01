@@ -1,6 +1,6 @@
 {
   "schema": "TDDT-provenance-policy-v1",
-  "release": "Phoenix_GNSSDenied_10Twin_Navigation_v1",
+  "release": "Phoenix_GNSSDenied_10Twins_Navigation",
   "identity_authority": "MANIFEST.json in the integrated bundle root",
   "address_authority": "TDOC_v20260911_2052/configs/environment.sh",
   "runtime_provenance": "TDOC pins manifest SHA256 and current TDOC/Layer4/Layer5/Layer6 source hashes before training.",

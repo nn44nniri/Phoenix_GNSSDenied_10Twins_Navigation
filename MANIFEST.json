@@ -1,6 +1,6 @@
 {
   "schema": "TDDT-integrated-release-identity-v1",
-  "release": "Phoenix_GNSSDenied_10Twin_Navigation_v1",
+  "release": "Phoenix_GNSSDenied_10Twins_Navigation",
   "packages": [
     "DT1_MESA_NAV",
     "DT2_WingMPET",

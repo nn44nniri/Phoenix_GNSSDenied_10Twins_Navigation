@@ -72,8 +72,16 @@
       "verified_on": "2027-01-01",
       "status": "PASS",
       "implementation": "Self-contained editable Bash stages, RUN_* switches, direct stage commands and external logs",
-      "controlled_execution_tests_passed": 11,
+      "controlled_execution_tests_passed": 12,
       "full_mission_reexecuted_for_launcher": false
+    },
+    "release_identity_fix": {
+      "verified_on": "2027-01-01",
+      "release": "Phoenix_GNSSDenied_10Twins_Navigation",
+      "provenance_tests_passed": 8,
+      "actual_offline_preflight": "PASS",
+      "existing_datasets_and_builds_preserved": true,
+      "resume_command": "./run_all.sh --from offline --no-reset-after"
     }
   },
   "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",

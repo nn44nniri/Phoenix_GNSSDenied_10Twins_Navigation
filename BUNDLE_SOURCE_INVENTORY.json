@@ -6,8 +6,8 @@
       "bytes": 862
     },
     "BUNDLE_EXPORT.json": {
-      "sha256": "7214fe508815d203b0fba39943a8b0d81a8b627a6d9dff931db126b85ec1c4b9",
-      "bytes": 4251
+      "sha256": "b88958603b6eb1bf0f43ebc3ce75ccb179971108f547d8e96c578639c18fa13e",
+      "bytes": 4584
     },
     "DOCUMENTATION_TRANSLATION.md": {
       "sha256": "66ddee6a0399bd0fee27e8e35e687bdb0c37d8828f7f2ed19e0cc4d7074d4848",
@@ -1206,12 +1206,12 @@
       "bytes": 1657
     },
     "MANIFEST.json": {
-      "sha256": "f01197076c683fb9c838216e9d69ee2062087302e33c6e3e45b9882e9fd42484",
-      "bytes": 1407
+      "sha256": "4cdbed2b9e9eb8b687c972e8ccc34df4c3e1118da3d99299d327f7cd26ec3057",
+      "bytes": 1405
     },
     "PROVENANCE_POLICY.json": {
-      "sha256": "6c57ee26681c64d97cd079507eec943a45ea63bfcffe831d807cd480fb3b8c0e",
-      "bytes": 687
+      "sha256": "2b15bd4a4f240d1a67b1f35b7a88962de8c6bda98682c57804a72cfe16ee22aa",
+      "bytes": 685
     },
     "README.md": {
       "sha256": "0e78829a57698e8e275dac23bd2c364131ab875935c8c9b8a736f775610cf233",
@@ -1382,8 +1382,8 @@
       "bytes": 3050
     },
     "SETUP.md": {
-      "sha256": "5e3a2982139d67a3e8b6f097df7c28e2c45acc29927b39eeb573f244e0860347",
-      "bytes": 20563
+      "sha256": "faf624f119a03054d490a8cafcfbc802f36b1a99205e885ac23994c17497bb26",
+      "bytes": 21673
     },
     "SOURCE_EXPORTS.json": {
       "sha256": "bbeb251f4860e54ba4d4fe3dabe65691dae81258a2ba40367014b77e34f43f78",
@@ -3414,8 +3414,8 @@
       "bytes": 3916
     },
     "TDOC_v20260911_2052/tests/test_solution8_v3_run_provenance.py": {
-      "sha256": "18382ef0f5acec45b473140d1b2db5adb33a64b560fa3bcadd2cc4efac6121ce",
-      "bytes": 3683
+      "sha256": "61cf3ed91a89b4c6953f7637d9495458a82da0826d266c574784756a3e5b5e6f",
+      "bytes": 3794
     },
     "TDOC_v20260911_2052/tests/test_solution8_wingmpet_authoritative_verdict.py": {
       "sha256": "0394c76a9358b3883dc05456575ce8038971fa6dd9afa705e19a0cd2c3409fe9",
@@ -3482,8 +3482,8 @@
       "bytes": 3614
     },
     "WORKFLOW_VALIDATION.md": {
-      "sha256": "58010c0c1eea1b4edc0d70c9439485c504299551de4d732def4d517f925e9205",
-      "bytes": 11478
+      "sha256": "c26a34dde11230a96adb957fd6dceab7c03691c3370d64f0e4cf940e6f1960db",
+      "bytes": 13202
     },
     "boulder_multilayer_map_builder_v20260814_1215/HOW_USAGE.md": {
       "sha256": "f66db1fd0372b9abf25f00d2a174e8140c1c25ee81bd24cba78de6e9413b9a00",
@@ -108620,8 +108620,8 @@
       "bytes": 107
     },
     "run_all.sh": {
-      "sha256": "ccc39657f98a799dd8bc2c5893047a8dbcaed77006a6ae6efdbbc5428d980e04",
-      "bytes": 13616
+      "sha256": "338104deb6d0d87bf9161e87c2d25f77e29963233c0bef47517e94070faca623",
+      "bytes": 14603
     },
     "tddt": {
       "sha256": "7ac9fa6a161c23c6e876fd1be075330c989193dcf39c0b64004f363d95ef4992",
@@ -108684,8 +108684,8 @@
       "bytes": 6114
     },
     "tools/test_run_all_script.py": {
-      "sha256": "7fa16b740bef12a3aa22e2860a65c4156707faf4600df498e1e136c4ab021ee9",
-      "bytes": 8044
+      "sha256": "b86711c49f93457eebb63046bca0f1f77697ca2cc0f0c2d69fe4c9de24a6b120",
+      "bytes": 9390
     },
     "tools/workflow_steps.sh": {
       "sha256": "eb92c68aaa586c214cdf8659bfb5aba5b2da1344f0abd45202fe90a474ddbb66",

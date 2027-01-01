@@ -172,6 +172,25 @@ prepare_environment() {
     esac
 }
 
+# Catch a renamed folder/manifest mismatch before reset, installation or downloads.
+# This is the same identity requirement enforced by Offline/Online provenance.
+validate_release_identity() {
+    "$bootstrap_python" -B - "$bundle_dir" <<'PYIDENTITY'
+import json,sys
+from pathlib import Path
+root=Path(sys.argv[1])
+try:
+    names={name:json.loads((root/name).read_text())['release']
+           for name in ('MANIFEST.json','PROVENANCE_POLICY.json')}
+except (OSError,ValueError,KeyError,TypeError) as error:
+    raise SystemExit('Cannot read bundle release identity: '+str(error))
+if any(value!=root.name for value in names.values()):
+    raise SystemExit('Release identity mismatch before execution: folder='+root.name+
+                     ', '+', '.join(f'{name}={value}' for name,value in names.items())+
+                     '. Align the release fields with the bundle folder name.')
+PYIDENTITY
+}
+
 write_result() {
     "$bootstrap_python" -B - "$log_dir" "$bundle_dir" "$1" "$2" "${selected_stages[*]}" <<'PYRESULT'
 import json,sys
@@ -279,6 +298,7 @@ main() {
         return 0
     fi
     bootstrap_python="$(python3 -B -c 'from pathlib import Path; import sys; print(Path(sys.executable).resolve())')"
+    if (( RUN_OFFLINE == 1 || RUN_ONLINE == 1 )); then validate_release_identity; fi
     # Resolve logs before any reset. Logs must survive both initial/final cleanup.
     log_dir="$("$bootstrap_python" -B - "$bundle_dir" "$supplied_logs" <<'PYLOGS'
 from pathlib import Path
