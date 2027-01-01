@@ -21,8 +21,10 @@ in the bundle root:
 ```
 
 The ordinary run retains Offline/Online reports. For a verification run with
-factory cleanup at the end, use `./run_all.sh --reset-after`. The script delegates
-to the existing workflow runner and accepts its `--help` and resume options.
+factory cleanup at the end, use `./run_all.sh --reset-after`. The script contains editable `RUN_*` switches and numbered `stage_*()` command
+functions. Set `RUN_OFFLINE=0`, `RUN_ONLINE=0` or `RUN_RESET_AFTER=0` directly
+in that file to disable those steps. Use `--dry-run` to inspect their commands
+and `--help` for resume/skip options.
 
 The sequence is reset, environment setup, reference-model construction, canonical
 and ten-twin compilation, FlightStack compilation, Python layer compilation,
@@ -31,8 +33,8 @@ Offline training, and fresh Online guidance. Explicit compilation is closed befo
 dataset acquisition. Resource packaging uses the accepted compiled libraries.
 
 `--reset-after` cleans generated state at completion or failure. To retain results
-for inspection, use `./run_all.sh`. Every normal workflow starts with a full
-reset. Stage logs and `RESULT.json` are stored outside the bundle under
+for inspection, use `./run_all.sh`. The default starts with a full reset;
+set `RUN_RESET=0` to reuse existing products. Stage logs and `RESULT.json` are stored outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`. Actual validation outcomes
 are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).
 

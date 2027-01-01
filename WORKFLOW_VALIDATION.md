@@ -152,3 +152,27 @@ all 14 relative internal links and a zero-target factory-reset dry-run. No data,
 virtual environment or compiled products were created by the launcher checks.
 Their receipts are outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/root_launcher_20270101/`.
+
+## Editable shell stages — 2027-01-01
+
+The initial root wrapper was replaced with a self-contained Bash pipeline.
+`run_all.sh` now contains `RUN_*` switches and all numbered stage command
+functions. The legacy Python workflow remains a separate interface; the edited
+shell script does not delegate its orchestration to it or to `tddt`.
+
+Eleven controlled execution tests passed: full selected order and logging; manual
+Offline/Online/cleanup disabling; resume without re-enabling disabled steps;
+fail-fast behavior within and between stages; final cleanup after failure;
+cleanup failure propagation; independently editable final-reset commands; a CLI
+override disabling configured cleanup;
+command-body dry-run; rejection of logs inside the bundle; and compilation-gate
+and reset-environment selection. Controlled commands in these tests are labeled
+fixtures, not application training or flight measurements. A real reset-only
+run also verified the dependency-free cleanup path. Full compilation, downloads,
+Offline training and Native guidance were not repeated for this orchestration
+change. The earlier actual mission validation remains historical evidence.
+
+English instructions document direct editing, prerequisite reuse, report paths
+and optional cleanup. Final source-only checks and test receipts are outside
+the bundle under
+`../_validation/Phoenix_GNSSDenied_10Twins_Navigation/editable_pipeline_20270101/`.

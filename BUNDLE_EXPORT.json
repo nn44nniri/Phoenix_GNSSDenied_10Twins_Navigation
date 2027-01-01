@@ -64,14 +64,15 @@
     "compiled_code_files": 0,
     "dataset_files_by_format": 0,
     "files_over_100MiB": 0,
-    "source_files_and_links": 27176,
+    "source_files_and_links": 27177,
     "english_markdown_files": 784,
     "valid_relative_internal_symlinks": 14,
     "root_launcher": {
       "path": "run_all.sh",
       "verified_on": "2027-01-01",
       "status": "PASS",
-      "checks": "Executable and syntax, ordered dry-run, resume/cleanup forwarding, help, nonzero exit propagation; 3 existing workflow control-flow tests passed",
+      "implementation": "Self-contained editable Bash stages, RUN_* switches, direct stage commands and external logs",
+      "controlled_execution_tests_passed": 11,
       "full_mission_reexecuted_for_launcher": false
     }
   },

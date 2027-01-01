@@ -19,18 +19,46 @@ cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_
 ./run_all.sh --reset-after
 ```
 
-`run_all.sh` is the executable entry point in the bundle root. It locates its
-own directory and delegates to the existing `./tddt workflow` runner. It accepts
-the same options and can also be invoked by absolute path from another working
-directory. The ordinary run retains the completed datasets, learned state and
-Offline/Online reports. `--reset-after` removes those products after success or
-failure, including the in-bundle reports; external stage logs remain available.
+`run_all.sh` contains the actual numbered stage commands and its own Bash
+execution loop. Edit the `RUN_*` switches near the top: `1` runs a stage and `0`
+skips it. Edit the corresponding `stage_*()` function in the same file to change
+its commands. `stage_final_reset()` can be edited independently of the initial
+`stage_reset()`. Dates, build concurrency and training/report parameters are also
+near the top. No other workflow driver restores a stage you disabled.
+
+For example, to prepare/build the bundle without training or Online guidance,
+set these lines in the script:
+
+```bash
+RUN_OFFLINE=0
+RUN_ONLINE=0
+RUN_RESET_AFTER=0
+```
+
+To enable cleanup after the selected stages, set `RUN_RESET_AFTER=1`. Final reset
+also runs after a failed stage and removes generated datasets, knowledge, builds,
+environments and in-bundle reports. The default `0` retains those products.
+`RUN_RESET=0` disables the initial reset when reusing existing products.
+Disabling a stage does not create its prerequisites: keep valid existing data,
+FMUs or knowledge when later enabled stages require them. For Online-only reuse
+of an accepted handoff, use `--from online` and keep its exact model/data/forcing
+unchanged. With no existing handoff, disabling Offline while keeping Online
+cannot produce a complete guidance run.
 
 ```bash
 ./run_all.sh --help
-# Resume only when the earlier products and Offline/model identity remain valid:
-./run_all.sh --from offline
+./run_all.sh --dry-run                 # Enabled/skipped stages AND command bodies
+./run_all.sh --skip offline --skip online
+./run_all.sh --from offline --through offline
+./run_all.sh --from online --no-reset-after
 ```
+
+The script accepts `--from`, `--through`, repeated `--skip`, `--logs-dir`,
+`--reset-after` and `--no-reset-after`. Command-line final-reset options override
+the switch in the file. Disabled switches remain disabled within a selected
+range. `--dry-run` creates no environment, logs or other products. The legacy
+`./tddt workflow` interface remains available separately and does not read these
+editable `RUN_*` switches. Run `./run_all.sh` to use your edited stages.
 
 Offline report generation is part of `offline`. Native guidance and Online
 report generation are part of `online`, through `run_online_with_reports.py`.
@@ -46,8 +74,8 @@ stage returns a nonzero exit status and blocks subsequent stages. Python
 requirements are installed in bundle-local environments; install the system
 prerequisites below once before starting the complete run.
 
-**A normal workflow starts by deleting this bundle's existing generated state.**
-The order is enforced as follows:
+**With the default `RUN_RESET=1`, execution first deletes existing generated state.**
+Enabled stages run in the following order:
 
 | Order | Stage | Work performed |
 |---|---|---|
@@ -96,7 +124,7 @@ Only executed stages have log files. A custom log directory must be a new path
 outside the bundle:
 
 ```bash
-./tddt workflow --reset-after --logs-dir /absolute/path/to/new-validation-directory
+./run_all.sh --reset-after --logs-dir /absolute/path/to/new-validation-directory
 ```
 
 ## Machine prerequisites
