@@ -10,14 +10,41 @@ bundle. Run commands from its root. The experiment profile is
 cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twins_Navigation
 
 # Display the execution order without deleting, installing or downloading:
-./tddt workflow --dry-run
+./run_all.sh --dry-run
 
 # Start from a full reset; retain results for inspection:
-./tddt workflow
+./run_all.sh
 
 # Verification run: perform the same sequence and reset again at the end:
-./tddt workflow --reset-after
+./run_all.sh --reset-after
 ```
+
+`run_all.sh` is the executable entry point in the bundle root. It locates its
+own directory and delegates to the existing `./tddt workflow` runner. It accepts
+the same options and can also be invoked by absolute path from another working
+directory. The ordinary run retains the completed datasets, learned state and
+Offline/Online reports. `--reset-after` removes those products after success or
+failure, including the in-bundle reports; external stage logs remain available.
+
+```bash
+./run_all.sh --help
+# Resume only when the earlier products and Offline/model identity remain valid:
+./run_all.sh --from offline
+```
+
+Offline report generation is part of `offline`. Native guidance and Online
+report generation are part of `online`, through `run_online_with_reports.py`.
+After each successful reporting stage, the latest report entry points are:
+
+```text
+TDOC_v20260911_2052/reports/profiles/dec_tddt_10twin/offline/mission/MISSION_MANAGEMENT_DASHBOARD.html
+TDOC_v20260911_2052/reports/profiles/dec_tddt_10twin/online/mission/MISSION_MANAGEMENT_DASHBOARD.html
+```
+
+`MISSION_ROUTE_3D.html` is in each corresponding `mission/` directory. A failed
+stage returns a nonzero exit status and blocks subsequent stages. Python
+requirements are installed in bundle-local environments; install the system
+prerequisites below once before starting the complete run.
 
 **A normal workflow starts by deleting this bundle's existing generated state.**
 The order is enforced as follows:
@@ -32,8 +59,8 @@ The order is enforced as follows:
 | 6 | `layers` | Compile first-party Python components, scripts and tests to bytecode; verify bundle-local layer imports |
 | 7 | `datasets` | Download official environmental sources and generate map/CRP/TEP/SARG/climate products using the precompiled FMUs |
 | 8 | `prototype` | Package fresh resources into the existing compiled profile libraries and construct the prototype products |
-| 9 | `offline` | Complete a fresh, independent model-based ten-twin training episode and validate its knowledge handoff |
-| 10 | `online` | Run one fresh native guidance mission using that handoff and generate independent Online reports |
+| 9 | `offline` | Complete fresh, independent ten-twin model training, generate Offline reports and validate the knowledge handoff |
+| 10 | `online` | Run one fresh Native guidance mission using that handoff, generate independent Online reports and publish their latest entry points |
 
 **All explicit compilation finishes before stage 7.** The dataset stage uses
 `--reuse-built-fmus`. The prototype stage only packages resources: it verifies

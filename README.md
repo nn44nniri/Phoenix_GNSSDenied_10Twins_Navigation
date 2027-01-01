@@ -12,12 +12,17 @@ cd Phoenix_GNSSDenied_10Twins_Navigation
 ```
 
 Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
-individual CLI commands. The complete verification command is:
+individual CLI commands. Run the complete sequence using the executable script
+in the bundle root:
 
 ```bash
-./tddt workflow --dry-run
-./tddt workflow --reset-after
+./run_all.sh --dry-run
+./run_all.sh
 ```
+
+The ordinary run retains Offline/Online reports. For a verification run with
+factory cleanup at the end, use `./run_all.sh --reset-after`. The script delegates
+to the existing workflow runner and accepts its `--help` and resume options.
 
 The sequence is reset, environment setup, reference-model construction, canonical
 and ten-twin compilation, FlightStack compilation, Python layer compilation,
@@ -26,7 +31,7 @@ Offline training, and fresh Online guidance. Explicit compilation is closed befo
 dataset acquisition. Resource packaging uses the accepted compiled libraries.
 
 `--reset-after` cleans generated state at completion or failure. To retain results
-for inspection, use `./tddt workflow`. Every normal workflow starts with a full
+for inspection, use `./run_all.sh`. Every normal workflow starts with a full
 reset. Stage logs and `RESULT.json` are stored outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`. Actual validation outcomes
 are recorded in [WORKFLOW_VALIDATION.md](WORKFLOW_VALIDATION.md).

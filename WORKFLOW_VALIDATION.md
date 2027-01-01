@@ -129,3 +129,26 @@ environment was removed by factory reset, followed by a zero-target dry-run.
 No compilation, download or training was needed for this directory relocation.
 New workflow logs use `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`;
 historical validation evidence remains at the original locations listed above.
+
+## Root executable launcher — 2027-01-01
+
+`run_all.sh` now starts the complete canonical ten-twin sequence directly from
+the bundle root. It delegates to the existing workflow runner, including the
+existing Offline report builder and Native Online reporting wrapper. The
+normal invocation retains generated reports; `--reset-after` performs the
+existing final cleanup. Compilation remains ahead of environmental downloads.
+
+Launcher verification passed: executable permission and Bash syntax; the full
+ten-stage dry-run from another working directory; forwarding resume and cleanup
+options; dependency-free help; and propagation of an invalid-order exit code.
+All three existing workflow control-flow tests passed, including stopping after
+a failed stage and running requested final cleanup. These are launcher and
+control-flow checks; the full build/download/training/Native mission was not
+repeated for this wrapper addition. The complete mission results above remain
+historical execution evidence.
+
+The source inventory includes the new launcher. Final source-only checks retain
+all 14 relative internal links and a zero-target factory-reset dry-run. No data,
+virtual environment or compiled products were created by the launcher checks.
+Their receipts are outside the bundle under
+`../_validation/Phoenix_GNSSDenied_10Twins_Navigation/root_launcher_20270101/`.
