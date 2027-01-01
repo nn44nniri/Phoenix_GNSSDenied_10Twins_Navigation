@@ -6,6 +6,27 @@ bundle. Run commands from its root. The experiment profile is
 
 ## One command for the complete sequence
 
+The currently committed script selects **reset only**: `RUN_RESET=1` and the
+nine preparation/training/Online stage switches are `0`. Running it unchanged
+cleans generated state without rebuilding or running a mission. To enable the
+complete sequence, first edit its top-level switches as follows:
+
+```bash
+RUN_RESET=1
+RUN_BOOTSTRAP=1
+RUN_REFERENCE=1
+RUN_TWINS=1
+RUN_FLIGHTSTACK=1
+RUN_LAYERS=1
+RUN_DATASETS=1
+RUN_PROTOTYPE=1
+RUN_OFFLINE=1
+RUN_ONLINE=1
+RUN_RESET_AFTER=0
+```
+
+After enabling those stages:
+
 ```bash
 cd /media/p1/DigitalTwin/TDDT_navigation/TDOC/code/chatgpg/reference_v4/Phoenix_GNSSDenied_10Twins_Navigation
 
@@ -26,8 +47,8 @@ its commands. `stage_final_reset()` can be edited independently of the initial
 `stage_reset()`. Dates, build concurrency and training/report parameters are also
 near the top. No other workflow driver restores a stage you disabled.
 
-For example, to prepare/build the bundle without training or Online guidance,
-set these lines in the script:
+For example, after enabling the preparation/build stages above, to omit
+training and Online guidance set these lines in the script:
 
 ```bash
 RUN_OFFLINE=0
@@ -43,7 +64,7 @@ the working products too.
 `RUN_RESET=0` disables the initial reset when reusing existing products.
 Disabling a stage does not create its prerequisites: keep valid existing data,
 FMUs or knowledge when later enabled stages require them. For Online-only reuse
-of an accepted handoff, use `--from online` and keep its exact model/data/forcing
+of an accepted handoff, set `RUN_ONLINE=1`, use `--from online` and keep its exact model/data/forcing
 unchanged. With no existing handoff, disabling Offline while keeping Online
 cannot produce a complete guidance run.
 
@@ -65,7 +86,8 @@ editable `RUN_*` switches. Run `./run_all.sh` to use your edited stages.
 
 ### Repeated Offline and Online executions
 
-Edit these parameters near the top of `run_all.sh`:
+Enable the stages you intend to run (`RUN_OFFLINE=1` and/or `RUN_ONLINE=1`),
+then edit these parameters near the top of `run_all.sh`:
 
 ```bash
 OFFLINE_RUNS=1
@@ -83,13 +105,14 @@ has its own report/evidence tree; the final accepted Offline handoff is used by
 Online. An Offline failure stops the sequence rather than starting guidance
 with invalid knowledge.
 
-To run three new Online missions using the existing valid Offline products:
+With `RUN_ONLINE=1`, to run three new Online missions using the existing valid Offline products:
 
 ```bash
 ./run_all.sh --from online --online-runs 3 --no-reset-after
 ```
 
-To run two full Offline episodes and then three Online missions from reset:
+With all preparation/Offline/Online stage switches enabled as above, to run
+two full Offline episodes and then three Online missions from reset:
 
 ```bash
 ./run_all.sh --offline-runs 2 --online-runs 3 --no-reset-after

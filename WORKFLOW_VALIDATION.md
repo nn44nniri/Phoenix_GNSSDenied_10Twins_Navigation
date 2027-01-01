@@ -229,3 +229,14 @@ reset or relocated during implementation. No new full training or Native
 mission was executed to test these counters. Source inventory updates include
 only named source files, not the current generated data. Test receipts are in
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/repeated_runs_20270101/`.
+
+## Publication of edited stage selection — 2027-01-01
+
+The user's latest stage switches are preserved: initial reset enabled, all nine
+preparation/training/Online stages disabled, final reset disabled. README.md and
+SETUP.md explicitly identify this reset-only selection and explain how to enable
+the complete sequence or Online-only repetitions. Help describes selection from
+actual switches rather than claiming a full run. Controlled test fixtures enable
+the stages under test explicitly, independent of editable user settings. All
+nine repetition tests and twelve shell tests passed again; only controlled
+fixtures and dry-run previews were executed, with no real reset or mission.

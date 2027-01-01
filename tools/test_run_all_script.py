@@ -21,7 +21,8 @@ class EditablePipelineTests(unittest.TestCase):
             f'stage_{name}() {{ printf "{name}\\n" >> "$MARKS"; }}'
             for name in STAGES
         )
-        code = ('source "$1"\nshift\nprepare_environment() { :; }\n' + functions +
+        enabled = '\n'.join(f'RUN_{name.upper()}=1' for name in STAGES)
+        code = ('source "$1"\nshift\n' + enabled + '\nprepare_environment() { :; }\n' + functions +
                 '\n' + config + '\n' + overrides + '\nmain "$@"\n')
         result = subprocess.run(
             ['bash', '-c', code, 'controlled-pipeline', str(SCRIPT),
@@ -109,7 +110,9 @@ class EditablePipelineTests(unittest.TestCase):
     def test_dry_run_displays_real_commands_without_creating_logs(self):
         with tempfile.TemporaryDirectory() as d:
             logs = Path(d) / 'must not exist'
-            result = subprocess.run([str(SCRIPT), '--dry-run', '--skip', 'offline',
+            enabled = '\n'.join(f'RUN_{name.upper()}=1' for name in STAGES)
+            code = 'source "$1"; shift\n' + enabled + '\nmain "$@"\n'
+            result = subprocess.run(['bash', '-c', code, 'controlled-preview', str(SCRIPT), '--dry-run', '--skip', 'offline',
                                      '--skip', 'online', '--reset-after', '--logs-dir', str(logs)],
                                     cwd=d, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)

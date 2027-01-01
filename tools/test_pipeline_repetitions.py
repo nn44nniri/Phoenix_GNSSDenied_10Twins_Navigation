@@ -24,6 +24,8 @@ class RepetitionTests(unittest.TestCase):
         logs = folder / 'external logs'
         code = r'''source "$1"
 shift
+# Fixtures select their own stage, independent of the user's edited switches.
+printf -v "${SWITCH[$TEST_STAGE]}" '%s' 1
 prepare_environment() { export TDDT_ORCHESTRATOR_ROOT="$FIXTURE_TDOC"; }
 stage_reset() { rm -rf -- "$FIXTURE_TDOC/reports"; }
 make_controlled_run() {

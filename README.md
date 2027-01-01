@@ -12,22 +12,26 @@ cd Phoenix_GNSSDenied_10Twins_Navigation
 ```
 
 Follow [SETUP.md](SETUP.md) for prerequisites, the complete execution order and
-individual CLI commands. Run the complete sequence using the executable script
-in the bundle root:
+individual CLI commands. The current `run_all.sh` stage selection is **reset
+only**: `RUN_RESET=1` and all nine preparation/training/Online switches are `0`.
+Running it unchanged deletes generated state without rebuilding. To run the
+complete sequence, first enable those stages using the switch block in SETUP.md,
+then use the executable script in the bundle root:
 
 ```bash
 ./run_all.sh --dry-run
 ./run_all.sh
 ```
 
-The ordinary run retains Offline/Online reports. For a verification run with
+An enabled Offline/Online sequence retains its reports. For a verification run with
 factory cleanup at the end, use `./run_all.sh --reset-after`. The script contains editable `RUN_*` switches and numbered `stage_*()` command
 functions. Set `RUN_OFFLINE=0`, `RUN_ONLINE=0` or `RUN_RESET_AFTER=0` directly
 in that file to disable those steps. Use `--dry-run` to inspect their commands
 and `--help` for resume/skip options.
 
 Set `OFFLINE_RUNS` and `ONLINE_RUNS` in the script to repeat complete invocations.
-For three Online missions using existing accepted Offline knowledge:
+For three Online missions using existing accepted Offline knowledge, first set
+`RUN_ONLINE=1` in the script (`--from` does not enable a disabled stage):
 
 ```bash
 ./run_all.sh --from online --online-runs 3 --no-reset-after
