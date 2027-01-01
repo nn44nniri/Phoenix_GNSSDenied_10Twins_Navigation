@@ -37,7 +37,9 @@ RUN_RESET_AFTER=0
 
 To enable cleanup after the selected stages, set `RUN_RESET_AFTER=1`. Final reset
 also runs after a failed stage and removes generated datasets, knowledge, builds,
-environments and in-bundle reports. The default `0` retains those products.
+environments and in-bundle report links. With `SAVE_RUN_REPORTS=1`, full saved
+run trees remain outside the bundle. The default final-reset switch `0` retains
+the working products too.
 `RUN_RESET=0` disables the initial reset when reusing existing products.
 Disabling a stage does not create its prerequisites: keep valid existing data,
 FMUs or knowledge when later enabled stages require them. For Online-only reuse
@@ -53,12 +55,94 @@ cannot produce a complete guidance run.
 ./run_all.sh --from online --no-reset-after
 ```
 
-The script accepts `--from`, `--through`, repeated `--skip`, `--logs-dir`,
+The script accepts `--offline-runs`, `--online-runs`, `--from`, `--through`,
+repeated `--skip`, `--logs-dir`,
 `--reset-after` and `--no-reset-after`. Command-line final-reset options override
 the switch in the file. Disabled switches remain disabled within a selected
 range. `--dry-run` creates no environment, logs or other products. The legacy
 `./tddt workflow` interface remains available separately and does not read these
 editable `RUN_*` switches. Run `./run_all.sh` to use your edited stages.
+
+### Repeated Offline and Online executions
+
+Edit these parameters near the top of `run_all.sh`:
+
+```bash
+OFFLINE_RUNS=1
+ONLINE_RUNS=3
+CONTINUE_ONLINE_FAILURE=1
+SAVE_RUN_REPORTS=1
+RUN_RESET_AFTER=0
+```
+
+The preparation/build/data stages execute once. Then the script completes all
+requested Offline invocations sequentially, followed by all Online invocations.
+Each invocation finishes its full report generation before the next starts.
+There is no factory reset or rebuild between repetitions. Each Offline episode
+has its own report/evidence tree; the final accepted Offline handoff is used by
+Online. An Offline failure stops the sequence rather than starting guidance
+with invalid knowledge.
+
+To run three new Online missions using the existing valid Offline products:
+
+```bash
+./run_all.sh --from online --online-runs 3 --no-reset-after
+```
+
+To run two full Offline episodes and then three Online missions from reset:
+
+```bash
+./run_all.sh --offline-runs 2 --online-runs 3 --no-reset-after
+```
+
+Counters are positive integers. `RUN_OFFLINE=0` / `RUN_ONLINE=0` still skip their
+entire stage. `CONTINUE_ONLINE_FAILURE=1` attempts the remaining Online missions
+after an individual failure and keeps each result; the overall batch still
+returns nonzero if any attempt failed. Set it to `0` to stop at the first Online
+failure. This changes sequencing, not mission tolerances or acceptance checks.
+
+`SAVE_RUN_REPORTS=1` preserves each newly created full run directory outside the
+bundle under this invocation's external log directory. On the same filesystem
+this is a move without duplicating the large run tree. Original report paths
+are kept as compatibility links, so current `mission`/`latest` views and Offline
+reference loading continue to work. Shared external report/evidence links are
+materialized in the saved tree, and archived Offline artifacts remain covered
+by preservation hashes. Earlier runs are never replaced by a later run.
+
+```text
+../_validation/Phoenix_GNSSDenied_10Twins_Navigation/<timestamp>_<PID>/
+    RESULT.json                  # Overall status, including all repetition records
+    REPEATED_RUNS.json            # Attempt status, mission status and full report path
+    RUN_REPORTS.html              # Links to EVERY saved dashboard, not only latest
+    offline_001.log
+    online_001.log
+    online_002.log
+    online_003.log
+    reports/
+        offline_001/<unique-run-id>/mission/...
+        offline_001/TRAINING_WORKFLOW_SUMMARY.json
+        online_001/<unique-run-id>/mission/...
+        online_002/<unique-run-id>/mission/...
+        online_003/<unique-run-id>/mission/...
+```
+
+Each saved run also retains its full evidence tree and local report assets.
+`latest`/`mission` aliases show the latest run only; use `RUN_REPORTS.html` to
+compare all attempts. A failed/blocked attempt can have partial or absent
+reports; its log and actual status are still recorded, never changed to PASS.
+
+Initial reset runs only once before the sequence. Optional final reset runs
+only once after it (also after failure). Externally saved runs survive both
+final cleanup and subsequent fresh runs. With `SAVE_RUN_REPORTS=0`, reports
+remain in the mutable bundle and factory reset will remove them.
+
+Full reports can occupy several gigabytes per run. Use a NEW log directory on
+a volume with sufficient free space to preserve the entire batch:
+
+```bash
+./run_all.sh --from online --online-runs 3 --no-reset-after \
+  --logs-dir /path/on/a/larger/volume/new_phoenix_batch
+```
 
 Offline report generation is part of `offline`. Native guidance and Online
 report generation are part of `online`, through `run_online_with_reports.py`.

@@ -26,13 +26,28 @@ functions. Set `RUN_OFFLINE=0`, `RUN_ONLINE=0` or `RUN_RESET_AFTER=0` directly
 in that file to disable those steps. Use `--dry-run` to inspect their commands
 and `--help` for resume/skip options.
 
+Set `OFFLINE_RUNS` and `ONLINE_RUNS` in the script to repeat complete invocations.
+For three Online missions using existing accepted Offline knowledge:
+
+```bash
+./run_all.sh --from online --online-runs 3 --no-reset-after
+```
+
+Each run has a full independent report/evidence directory and iteration log.
+With default `SAVE_RUN_REPORTS=1`, completed runs are retained outside the reset
+boundary. The printed `RUN_REPORTS.html` index links all attempts, including FAIL
+results. Online failures do not prevent later attempts by default; any failed
+attempt still makes the overall batch fail. See SETUP.md for storage, counters
+and the `CONTINUE_ONLINE_FAILURE` switch.
+
 The sequence is reset, environment setup, reference-model construction, canonical
 and ten-twin compilation, FlightStack compilation, Python layer compilation,
 source downloads and dataset generation, resource packaging/prototype preparation,
 Offline training, and fresh Online guidance. Explicit compilation is closed before
 dataset acquisition. Resource packaging uses the accepted compiled libraries.
 
-`--reset-after` cleans generated state at completion or failure. To retain results
+`--reset-after` cleans in-bundle generated state at completion or failure;
+externally saved run trees remain available. To retain results
 for inspection, use `./run_all.sh`. The default starts with a full reset;
 set `RUN_RESET=0` to reuse existing products. Stage logs and `RESULT.json` are stored outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`. Actual validation outcomes

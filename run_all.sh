@@ -13,7 +13,7 @@ RUN_DATASETS=1               # Internet sources and dataset construction.
 RUN_PROTOTYPE=1              # Resource packaging; no new compilation.
 RUN_OFFLINE=1                # Independent Offline training AND its reports.
 RUN_ONLINE=1                 # Full Native Online guidance AND its reports.
-RUN_RESET_AFTER=0            # Final cleanup, even after failure. Deletes reports!
+RUN_RESET_AFTER=0            # Final cleanup; externally saved reports survive.
 
 # ===== EDIT HERE: stage parameters =====
 PROFILE=dec_tddt_10twin
@@ -22,6 +22,12 @@ CLIMATE_HOURS=24
 HISTORICAL_START=2024-05-20
 HISTORICAL_END=2025-05-20
 TERRAIN_GRID_N=6
+
+# Complete sequential invocations; no rebuild/download/reset BETWEEN repeats.
+OFFLINE_RUNS=1
+ONLINE_RUNS=1
+CONTINUE_ONLINE_FAILURE=1    # Try remaining Online runs; batch still returns FAIL.
+SAVE_RUN_REPORTS=1           # Keep full run trees outside the reset boundary.
 
 # ===== EDIT HERE: the actual commands for each numbered stage =====
 # 1. Full reset: stop only the recorded Native session owned by this bundle.
@@ -98,17 +104,54 @@ stage_prototype() {
 }
 
 # 9. Independent Offline training; this command also produces Offline reports.
-stage_offline() {
+stage_offline_once() {
     "$TDDT_ORCHESTRATOR_ROOT/scripts/run_training_workflows.sh" \
         --profile "$PROFILE" --offline --offline-driver dec-model \
         --terrain-grid-n "$TERRAIN_GRID_N"
 }
 
+stage_offline() {
+    repeat_stage offline "$OFFLINE_RUNS" stage_offline_once 0
+}
+
 # 10. Full Online guidance and Online reports. Edit this command here if needed.
-stage_online() {
+stage_online_once() {
     export TDDT_PROFILE="$PROFILE"
     cd "$TDDT_ORCHESTRATOR_ROOT"
     "$PYTHON" -B scripts/run_online_with_reports.py --profile "$PROFILE"
+}
+
+stage_online() {
+    repeat_stage online "$ONLINE_RUNS" stage_online_once "$CONTINUE_ONLINE_FAILURE"
+}
+
+# Complete report generation before the next attempt. Save full run trees,
+# not only latest aliases. A failed archive stops the batch.
+repeat_stage() {
+    local stage="$1" count="$2" command="$3" continue_failures="$4"
+    local iteration token code failure=0
+    local base="$TDDT_ORCHESTRATOR_ROOT/reports/profiles/$PROFILE/$stage"
+    local records="$bundle_dir/tools/pipeline_run_records.py"
+    for (( iteration=1; iteration<=count; iteration++ )); do
+        printf -v token '%s_%03d' "$stage" "$iteration"
+        printf '[%s %s/%s] START\n' "$stage" "$iteration" "$count"
+        "$bootstrap_python" -B "$records" begin --logs "$log_dir" --base "$base" \
+            --stage "$stage" --iteration "$iteration" --total "$count"
+        # Errexit stays INSIDE the attempt; an `if command` wrapper would
+        # suppress Bash fail-fast behavior within the edited command body.
+        set +e
+        ( set -Eeuo pipefail; "$command" ) 2>&1 | tee "$log_dir/$token.log"
+        code=$?
+        set -e
+        "$bootstrap_python" -B "$records" end --logs "$log_dir" --base "$base" \
+            --stage "$stage" --iteration "$iteration" --total "$count" \
+            --code "$code" --archive "$SAVE_RUN_REPORTS"
+        if (( code != 0 )); then
+            if (( failure == 0 )); then failure=$code; fi
+            if (( continue_failures == 0 )); then return "$code"; fi
+        fi
+    done
+    return "$failure"
 }
 
 # 11. Optional final reset. Edit this body independently of the initial reset.
@@ -134,12 +177,16 @@ Edit RUN_* switches (1=run, 0=skip) and stage_* commands near the top of this fi
   --from STAGE       Disable stages before STAGE
   --through STAGE    Disable stages after STAGE
   --skip STAGE       Disable one stage; repeat as needed
+  --offline-runs N   Complete Offline training/report invocations (OFFLINE_RUNS)
+  --online-runs N    Complete Online guidance/report invocations (ONLINE_RUNS)
   --reset-after      Enable final factory cleanup, even after failure
   --no-reset-after   Disable final cleanup, overriding RUN_RESET_AFTER
-  --logs-dir PATH    New log directory outside the bundle (absolute path recommended)
+  --logs-dir PATH    New external directory for logs AND preserved full reports
   --help             Show this help without installing dependencies
 Stages: reset bootstrap reference twins flightstack layers datasets prototype offline online
-Default: full run, retain datasets/training/reports. Initial reset deletes old products.
+Default: full run; per-run reports saved externally. Initial reset deletes old in-bundle products.
+Set CONTINUE_ONLINE_FAILURE=0 to stop at the first Online failure; otherwise all
+requested attempts run and any failure makes the overall batch FAIL.
 To reuse an accepted Offline handoff for Online, use --from online and keep its
 model, data, configuration and forcing unchanged. See SETUP.md for prerequisites.
 HELP
@@ -207,6 +254,10 @@ result={'schema':'phoenix-editable-shell-workflow-v1','bundle':root,'status':sta
         'blocked_stages':[s for s in requested if s not in seen] if status in ('FAIL','INTERRUPTED') else []}
 cleanup=next((e for e in events if e['stage']=='final_reset'),None)
 if cleanup:result['final_reset']=cleanup
+repeated=p/'REPEATED_RUNS.json'
+if repeated.exists():
+    result['repeated_runs']=json.loads(repeated.read_text())['runs']
+    result['report_index']=str(p/'RUN_REPORTS.html')
 tmp=p/'RESULT.json.tmp';tmp.write_text(json.dumps(result,indent=2)+'\n');tmp.replace(p/'RESULT.json')
 PYRESULT
 }
@@ -250,6 +301,7 @@ finish() {
     write_result "$state" "$code"
     cleanup_code=$?
     if (( code == 0 && cleanup_code != 0 )); then code=$cleanup_code; fi
+    if [[ -f "$log_dir/RUN_REPORTS.html" ]]; then printf 'All run reports: %s/RUN_REPORTS.html\n' "$log_dir"; fi
     printf 'Workflow result: %s | %s/RESULT.json\n' "$state" "$log_dir"
     exit "$code"
 }
@@ -264,13 +316,15 @@ main() {
             --dry-run) dry_run=1 ;;
             --reset-after) RUN_RESET_AFTER=1 ;;
             --no-reset-after) RUN_RESET_AFTER=0 ;;
-            --from|--through|--skip|--logs-dir)
+            --from|--through|--skip|--logs-dir|--offline-runs|--online-runs)
                 (( $# )) || { printf 'Missing value for %s\n' "$arg" >&2; return 2; }
                 case "$arg" in
                     --from) first=$(stage_index "$1") ;;
                     --through) last=$(stage_index "$1") ;;
                     --skip) flag="${SWITCH[$1]:-}"; [[ -n "$flag" ]] || { printf 'Unknown stage: %s\n' "$1" >&2; return 2; }; printf -v "$flag" '%s' 0 ;;
                     --logs-dir) supplied_logs="$1" ;;
+                    --offline-runs) OFFLINE_RUNS="$1" ;;
+                    --online-runs) ONLINE_RUNS="$1" ;;
                 esac
                 shift ;;
             *) printf 'Unknown option: %s\n' "$arg" >&2; usage >&2; return 2 ;;
@@ -278,8 +332,11 @@ main() {
     done
     (( first <= last )) || { printf '%s\n' '--from must precede --through' >&2; return 2; }
     selected_stages=()
-    for flag in "${SWITCH[@]}" RUN_RESET_AFTER; do
+    for flag in "${SWITCH[@]}" RUN_RESET_AFTER CONTINUE_ONLINE_FAILURE SAVE_RUN_REPORTS; do
         [[ "${!flag}" == 0 || "${!flag}" == 1 ]] || { printf '%s must be 0 or 1\n' "$flag" >&2; return 2; }
+    done
+    for flag in OFFLINE_RUNS ONLINE_RUNS; do
+        [[ "${!flag}" =~ ^[1-9][0-9]*$ ]] || { printf '%s must be a positive integer\n' "$flag" >&2; return 2; }
     done
     for i in "${!STAGES[@]}"; do
         stage="${STAGES[$i]}"; flag="${SWITCH[$stage]}"
@@ -287,11 +344,14 @@ main() {
         if [[ "${!flag}" == 1 ]]; then selected_stages+=("$stage"); fi
     done
     if (( dry_run )); then
+        printf '[COUNTS] offline=%s online=%s continue_online_failure=%s save_reports=%s\n' \
+            "$OFFLINE_RUNS" "$ONLINE_RUNS" "$CONTINUE_ONLINE_FAILURE" "$SAVE_RUN_REPORTS"
         for stage in "${STAGES[@]}"; do
             flag="${SWITCH[$stage]}"
             if [[ "${!flag}" == 1 ]]; then
                 printf '\n[PLAN] %s\n' "$stage"
                 declare -f "stage_$stage"
+                case "$stage" in offline|online) declare -f "stage_${stage}_once" ;; esac
             else printf '[SKIP] %s\n' "$stage"; fi
         done
         printf '\n[FINAL_RESET] %s (1=enabled, 0=disabled)\n' "$RUN_RESET_AFTER"

@@ -64,7 +64,7 @@
     "compiled_code_files": 0,
     "dataset_files_by_format": 0,
     "files_over_100MiB": 0,
-    "source_files_and_links": 27177,
+    "source_files_and_links": 27179,
     "english_markdown_files": 784,
     "valid_relative_internal_symlinks": 14,
     "root_launcher": {
@@ -82,6 +82,14 @@
       "actual_offline_preflight": "PASS",
       "existing_datasets_and_builds_preserved": true,
       "resume_command": "./run_all.sh --from offline --no-reset-after"
+    },
+    "repeated_runs": {
+      "verified_on": "2027-01-01",
+      "controlled_tests_passed": 9,
+      "existing_shell_tests_passed": 12,
+      "full_missions_reexecuted": false,
+      "existing_offline_handoff": "READY",
+      "external_full_run_retention": true
     }
   },
   "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",

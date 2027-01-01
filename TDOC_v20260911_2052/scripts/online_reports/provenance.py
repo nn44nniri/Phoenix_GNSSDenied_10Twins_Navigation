@@ -15,8 +15,18 @@ def file_hash(path):
 
 def tree_hashes(root):
     root = Path(root)
-    return {p.relative_to(root).as_posix(): file_hash(p)
-            for p in sorted(root.rglob('*')) if p.is_file()}
+    files = {p.relative_to(root).as_posix(): file_hash(p)
+             for p in sorted(root.rglob('*')) if p.is_file()}
+    # Batch report retention relocates completed runs and leaves directory links.
+    # Path.rglob does not normally descend those links. Include each archived run
+    # explicitly so preservation still covers its complete report/evidence tree.
+    runs = root / 'runs'
+    if runs.is_dir():
+        for run in sorted(runs.iterdir()):
+            if run.is_symlink() and run.is_dir():
+                files.update({p.relative_to(root).as_posix(): file_hash(p)
+                              for p in sorted(run.rglob('*')) if p.is_file()})
+    return files
 
 
 def snapshot(cfg):

@@ -203,3 +203,29 @@ the local working tree; only known source-file inventory entries were updated,
 so generated products were not added to the transferable source inventory.
 Receipts are outside the bundle under
 `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/release_identity_fix_20270101/`.
+
+## Repeated executions and independent full reports — 2027-01-01
+
+`run_all.sh` supports positive `OFFLINE_RUNS` / `ONLINE_RUNS` counts and CLI
+counter overrides. Preparation runs once; Offline episodes finish before the
+Online batch, which reuses the final accepted knowledge. Optional cleanup runs
+once after the sequence. Online failure continuation is explicit and never
+turns a failed mission or overall failed batch into PASS.
+
+Nine controlled repetition tests and twelve existing shell tests passed.
+Coverage includes three distinct complete Online report/evidence trees and
+logs; continuation after a middle failure; configurable early stop; two Offline
+summaries retained separately; Offline fail-fast; full report survival after
+in-bundle cleanup; invalid counters; preservation of older runs/internal and
+external assets; and unchanged Offline preservation-hash coverage after report
+relocation. These tests use labeled temporary fixtures, not simulated missions
+reported as actual guidance. The existing real Offline handoff was separately
+verified READY after the reporting-only changes.
+
+New completed run trees are preserved in the external invocation log directory,
+with compatibility links at their original paths and an all-attempt HTML/JSON
+index. Existing user datasets, builds, learned knowledge and reports were not
+reset or relocated during implementation. No new full training or Native
+mission was executed to test these counters. Source inventory updates include
+only named source files, not the current generated data. Test receipts are in
+`../_validation/Phoenix_GNSSDenied_10Twins_Navigation/repeated_runs_20270101/`.
