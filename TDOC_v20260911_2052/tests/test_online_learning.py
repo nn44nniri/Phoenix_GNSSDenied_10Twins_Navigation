@@ -90,3 +90,53 @@ def test_owned_startup_timeout_stops_session_without_resetting_knowledge(monkeyp
     result=adapter.prepare_online_transport_session()
     assert not result['ok'] and result['stage']=='stack_start'
     assert stopped==['controlled-owned-session']
+
+
+def test_motion_warm_start_never_overwrites_qualified_feedback_on_phase_change():
+    from tddt_tdoc.online_learning import seed_motion_prior
+    model={'feedback_version':0,'disturbance_ned_m_s2':[0.,0.,0.]}
+    state={'phase_disturbance_ned_m_s2':{'takeoff':[.1,.1,.1],'cruise':[1.,1.,1.]}}
+    seeded=set()
+    seed_motion_prior(model,state,seeded,'takeoff')
+    assert model['disturbance_ned_m_s2']==[.1,.1,.1]
+    model.update(feedback_version=1,disturbance_ned_m_s2=[.2,.2,.2])
+    seed_motion_prior(model,state,seeded,'cruise')
+    assert model['disturbance_ned_m_s2']==[.2,.2,.2]
+    assert state['phase_disturbance_ned_m_s2']['cruise']==[1.,1.,1.]
+
+
+def test_ground_calibration_reacquires_pending_environment_before_arm(monkeypatch):
+    from tddt_tdoc.adapters.layer6 import Layer6OnlineAdapter
+    from tddt_tdoc import online_imu,native_control_binding
+    adapter=Layer6OnlineAdapter.__new__(Layer6OnlineAdapter)
+    adapter.config=SimpleNamespace(get=lambda key,default:.5)
+    adapter._native_history_reader=SimpleNamespace(window=lambda a,b:[],session='controlled',domain='controlled',target=(1,1))
+    status={'plant_time_s':0.,'armed':False,'throttle':0.,'telemetry_metadata':{'SCALED_IMU':{'history_sequence':1}}}
+    calls=[]
+    def acquire():
+        calls.append(1)
+        if len(calls)==1:
+            adapter._environment_rejection={'code':'ENVIRONMENT_APPLICATION_PENDING'}
+            raise RuntimeError('controlled pending forcing')
+        return {**status,'plant_time_s':1.}
+    adapter._status=acquire
+    monkeypatch.setattr(native_control_binding,'ground_contact',lambda value:True)
+    monkeypatch.setattr(online_imu,'prepare_native_imu_history',lambda *args,**kwargs:'controlled-history')
+    monkeypatch.setattr(online_imu,'prepare_ground_calibration',lambda *args,**kwargs:'controlled-calibration')
+    assert adapter._prepare_ground_calibration(status)['plant_time_s']==1.
+    assert len(calls)==3
+    assert adapter._ground_calibration=='controlled-calibration'
+
+
+def test_ground_pending_environment_still_obeys_original_deadline(monkeypatch):
+    from tddt_tdoc.adapters.layer6 import Layer6OnlineAdapter
+    import tddt_tdoc.adapters.layer6 as module
+    adapter=Layer6OnlineAdapter.__new__(Layer6OnlineAdapter)
+    adapter.config=SimpleNamespace(get=lambda key,default:.5)
+    adapter._native_history_reader=None
+    adapter._environment_rejection={'code':'ENVIRONMENT_APPLICATION_PENDING'}
+    adapter._status=lambda:(_ for _ in ()).throw(RuntimeError('controlled pending'))
+    clock=iter([0.,0.,100.])
+    monkeypatch.setattr(module.time,'monotonic',lambda:next(clock))
+    with pytest.raises(RuntimeError,match='controlled pending'):
+        adapter._prepare_ground_calibration({'plant_time_s':0.})

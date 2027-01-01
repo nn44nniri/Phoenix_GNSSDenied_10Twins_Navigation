@@ -35,6 +35,14 @@ def apply(prior, state):
     return result
 
 
+def seed_motion_prior(model, state, seeded, phase):
+    """Warm-start once; qualified live feedback keeps ownership thereafter."""
+    if not state or seeded or model.get('feedback_version',0)>0:return
+    vector=state.get('phase_disturbance_ned_m_s2',{}).get(phase)
+    if vector is not None:model['disturbance_ned_m_s2']=list(vector)
+    seeded.add(phase)
+
+
 def save(runtime, identity, parent, run_id, updates, mission_status, motion_updates=None):
     # Only values actually consumed from qualified Layer7 feedback are accepted.
     if not updates and not motion_updates: return None

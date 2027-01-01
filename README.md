@@ -109,3 +109,8 @@ Online runs retain qualified consumed electrical and sensor-only disturbance
 adaptations in versioned profile knowledge. Use `--from online` for subsequent
 batches; SETUP.md explains the one-time Offline revalidation required after a
 control-source update, generation comparison and immutable Offline preservation.
+
+Open `TDOC_v20260911_2052/reports/online/INDEX.html` or its `offline/` equivalent
+for numbered full reports (`1/`, `2/`, ...), qualification results and learning
+generations. Each run contains `KNOWLEDGE.json`. Latest-run shortcuts remain
+available; SETUP.md explains numbering across batches and Online-only reuse.

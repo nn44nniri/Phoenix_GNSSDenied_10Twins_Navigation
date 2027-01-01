@@ -129,6 +129,52 @@ finishes diagnostics even when failure occurs before the first completed cycle;
 missing activity is explicitly unavailable. Lazy specialist initialization runs
 DISARMED before ARM, and the 300 ms observation-age gate is unchanged.
 
+### Numbered report and knowledge views
+
+Every completed or failed launcher attempt is indexed independently:
+
+```text
+TDOC_v20260911_2052/reports/online/INDEX.html
+TDOC_v20260911_2052/reports/online/1/mission/MISSION_MANAGEMENT_DASHBOARD.html
+TDOC_v20260911_2052/reports/online/1/KNOWLEDGE.json
+TDOC_v20260911_2052/reports/online/2/mission/MISSION_MANAGEMENT_DASHBOARD.html
+TDOC_v20260911_2052/reports/online/3/mission/MISSION_MANAGEMENT_DASHBOARD.html
+TDOC_v20260911_2052/reports/offline/1/mission/MISSION_MANAGEMENT_DASHBOARD.html
+TDOC_v20260911_2052/reports/offline/1/KNOWLEDGE.json
+```
+
+The same numbered views are present under `reports/profiles/<profile>/online/`
+and `offline/`, with a `RUNS_INDEX.json` inventory. These directory links expose
+independent full archived run trees; they do not duplicate large evidence files.
+Existing timestamped `runs/` directories and `mission`/`latest` shortcuts remain.
+The shortcuts show only the latest run; numbered views retain every attempt.
+Numbers continue across batches (1, 2, 3, then 4, 5, 6), while the index also
+shows each batch's local iteration. Re-indexing a run does not assign a new number.
+
+Online `KNOWLEDGE.json` contains the actual consumed/published learning record;
+startup failures explicitly show that no new knowledge was published. Numbered
+receipts are also available under
+`runtime/profiles/<profile>/knowledge/online/attempts/<number>.json`. The original
+immutable learned states and `latest.json` pointer remain unchanged. Offline
+`KNOWLEDGE.json` preserves that invocation's workflow summary and finalization
+metadata. Qualification status is shown independently of Native flight completion.
+
+For subsequent Online-only batches without CLI switches, disable preparation and
+Offline training in the script, retain `RUN_RESET=0`, `RUN_RESET_AFTER=0`,
+`RUN_ONLINE=1` and `ONLINE_RUNS=3`, then execute `./run_all.sh`. Keep `RUN_OFFLINE=1`
+once after a control-source update to establish a compatible Offline handoff;
+then set it back to `0`. Rebuilding inputs or retraining Offline can create a new
+knowledge identity, so skip those stages when comparing reuse of the same prior.
+`CONTINUE_ONLINE_FAILURE=1` explicitly attempts later runs after FAIL; set it to
+`0` to stop at the first failure. A failed startup never creates a successful
+flight or a new learned generation.
+
+Motion-model adaptation is seeded once at episode startup; qualified live model
+feedback then owns that state across phase changes. Historical per-phase values
+remain recorded. Electrical phase priors still initialize their individual phases.
+Pending environment writes during ground calibration are reacquired within the
+existing commissioning deadline; freshness and flight acceptance checks remain.
+
 ### Repeated Offline and Online executions
 
 Enable the stages you intend to run (`RUN_OFFLINE=1` and/or `RUN_ONLINE=1`),

@@ -170,6 +170,29 @@ stage_online_once() { make_controlled_run; }
             self.assertEqual((moved/'mission/assets/external.js').read_text(), 'EXTERNAL_CONTROLLED')
             self.assertEqual((prior / 'keep.txt').read_text(), 'PRIOR_UNCHANGED')
 
+    def test_numbers_expose_all_attempts_in_profile_and_public_report_directories(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, summary, logs, fixture, _ = self.pipeline(d, 'online', 3, fail_at=2)
+            base=fixture/'reports/profiles/dec_tddt_10twin/online'
+            self.assertEqual(result.returncode,2)
+            self.assertEqual([r['report_number'] for r in summary['repeated_runs']],[1,2,3])
+            for number in (1,2,3):
+                self.assertTrue((base/str(number)/'mission/MISSION_MANAGEMENT_DASHBOARD.html').is_file())
+                self.assertTrue((fixture/'reports/online'/str(number)/'KNOWLEDGE.json').is_file())
+                self.assertTrue((fixture/'runtime/profiles/dec_tddt_10twin/knowledge/online/attempts'/f'{number}.json').is_file())
+            self.assertIn('Number', (fixture/'reports/online/INDEX.html').read_text())
+
+    def test_numbering_is_idempotent_and_does_not_overwrite_earlier_batches(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, summary, logs, fixture, _ = self.pipeline(d, 'offline', 2)
+            base=fixture/'reports/profiles/dec_tddt_10twin/offline'
+            first=summary['repeated_runs'][0]
+            self.assertEqual(records.number_attempt(base,logs,first),1)
+            other=Path(d)/'later-batch';other.mkdir()
+            self.assertEqual(records.number_attempt(base,other,first),3)
+            self.assertEqual(json.loads((base/'1/KNOWLEDGE.json').read_text()),{'invocation':1})
+            self.assertEqual(len(records.read_json(base/'RUNS_INDEX.json')['runs']),3)
+
 
 if __name__ == '__main__':
     unittest.main()

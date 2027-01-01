@@ -294,3 +294,48 @@ Native evidence into `mission_repaired/`. Its Native MISSION_RESULT hash was
 verified unchanged, its qualification remains FAIL, and the original batch's
 RUN_REPORTS.html now links the repaired report. Batch evidence remains outside
 the bundle under `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/`.
+
+## Numbered report views and reuse audit — 2027-01-01
+
+Inspection of the user's actual `20270101_160646_217394` batch confirmed that
+all three Online reports and the Offline report were already retained in the
+external invocation archive. Only `mission`/`latest` shortcuts showed the last
+run. The first flight recorded 4,493 cycles, published Online generation 1 and
+had a 27.167385 m actual goal error. The second attempt recorded no flight cycles
+and failed at ground commissioning with ENVIRONMENT_APPLICATION_PENDING. It did
+not replace the learned state. The third flight recorded 4,492 cycles, consumed
+the exact generation-1 hash and published generation 2 with that parent hash.
+Its actual goal error was 17.686098 m. Native flight completion was PASS, but
+report qualification remained FAIL because the model-feedback trace changed at
+phase boundaries. These two flights do not establish a causal learning benefit.
+
+The affected raw rows confirm phase-prior disturbance reseeding while retaining
+a previous feedback route hash. Motion warm-start is now applied once; qualified
+live feedback owns the model afterward. Electrical phase priors remain intact.
+Ground calibration reacquires only transient pending environment application
+within the existing duration-plus-ten-seconds deadline. All returned samples
+still require validated forcing and a disarmed, grounded lifecycle. Persistent
+failure, changed lifecycle or expired deadline is still rejected.
+
+Both profile and public `reports/online/` / `reports/offline/` directories now
+expose cumulative numeric links to independent archived run trees, plus a full
+INDEX.html and profile RUNS_INDEX.json. Each run exposes KNOWLEDGE.json; Online
+attempt receipts also have matching numbers in knowledge/online/attempts/.
+Existing timestamped directories, external archives and latest shortcuts remain.
+The user's current batch was indexed as Online 1/2/3 and Offline 1. SHA256 checks
+confirmed that the current Online generation-2 state and immutable Offline
+handoff were unchanged. Original Native results and qualifications were retained.
+The initial-reset switch was found manually set to one and restored to zero in
+accordance with the requested preservation of knowledge. Failure continuation
+remains controlled by the existing editable switch and is now explicit in logs.
+
+Forty-seven targeted learning, prototype, sensor and Native-session tests passed,
+including pending forcing retry/deadline and live-feedback ownership. Eleven
+repetition tests and twelve existing shell tests passed (70 controlled tests).
+Numbered aliases, public/profile views, failed-attempt knowledge receipts,
+idempotent indexing and cross-batch retention are covered. No new full Offline
+training, Native flight, download or real reset was performed for this update.
+The small control-source corrections change model identity, so one Offline
+revalidation without reset is required before the corrected Online code starts.
+Stored historical knowledge is retained; compatibility checks are not bypassed.
+Receipts are in `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/numbered_reports_20270101/`.

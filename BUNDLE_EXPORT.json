@@ -100,6 +100,20 @@
       "existing_data_reset": false,
       "original_failed_mission_result_unchanged": true,
       "offline_revalidation_required_after_source_update": true
+    },
+    "numbered_report_views": {
+      "verified_on": "2027-01-01",
+      "targeted_tests_passed": 47,
+      "repetition_tests_passed": 11,
+      "shell_tests_passed": 12,
+      "existing_batch_online_attempts_indexed": 3,
+      "existing_batch_offline_attempts_indexed": 1,
+      "existing_online_generations_observed": [
+        1,
+        2
+      ],
+      "offline_handoff_and_online_state_hashes_unchanged": true,
+      "full_mission_rerun_for_this_update": false
     }
   },
   "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",

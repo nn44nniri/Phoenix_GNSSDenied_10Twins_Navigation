@@ -232,10 +232,9 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
                     specialist['HIGHRES_IMU']=measurements['HIGHRES_IMU']
                     specialist['VFR_HUD']={'wire_sha256':measurements['AIRSPEED']['wire_sha256'],'data':{'airspeed':measurements['AIRSPEED']['airspeed_m_s']}}
                 if prototype:measurements=prototype.ingress(measurements,specialist,samples[-1]['plant_time_s'] if samples else twins.last)
-                if online_state and phase not in motion_phases:
-                    seed=online_state.get('phase_disturbance_ned_m_s2',{}).get(phase)
-                    if seed is not None:twins.model['disturbance_ned_m_s2']=list(seed)
-                    motion_phases.add(phase)
+                if online_state:
+                    from .online_learning import seed_motion_prior
+                    seed_motion_prior(twins.model,online_state,motion_phases,phase)
                 applied_feedback=next_feedback
                 nav=twins.step(measurements,samples,next_feedback);next_feedback=None
                 if applied_feedback and nav['feedback_consumed']==applied_feedback['route_hash']:

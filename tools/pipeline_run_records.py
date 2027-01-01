@@ -52,6 +52,66 @@ def publish(logs, entries):
         '<th>Reports complete</th><th>Actual goal error [m]</th><th>Online prior generation</th><th>Published generation</th><th>Dashboard</th><th>Stage log</th></tr>' + ''.join(rows) + '</table>')
 
 
+def number_attempt(base, logs, entry):
+    """Expose immutable attempt numbers beside latest aliases; never replace runs."""
+    base, logs = Path(base), Path(logs)
+    profile_layout=base.parent.parent.name=='profiles' and base.parents[2].name=='reports'
+    base.mkdir(parents=True, exist_ok=True)
+    path = base/'RUNS_INDEX.json'
+    items = read_json(path).get('runs', [])
+    key = str(logs)+':'+entry['stage']+':'+str(entry['iteration'])
+    existing = next((e for e in items if e['attempt_key']==key), None)
+    if existing:
+        number = existing['number']
+    else:
+        occupied = [int(p.name) for p in base.iterdir() if p.name.isdecimal()]
+        number = max([e['number'] for e in items]+occupied+[0])+1
+    row = {**entry, 'attempt_key':key, 'number':number, 'batch_directory':str(logs)}
+    runs = row.get('report_runs') or []
+    if runs:
+        source = Path(runs[0]['directory'])
+        alias = base/str(number)
+        if alias.is_symlink() or alias.exists():
+            if alias.resolve()!=source.resolve(): raise ValueError('Numbered report already belongs to another run')
+        else:
+            alias.symlink_to(os.path.relpath(source,base),target_is_directory=True)
+        row['numbered_directory'] = str(alias)
+        if entry['stage']=='online':
+            result = read_json(source/'evidence/native/MISSION_RESULT.json')
+            learning = result.get('online_learning') or {}
+            receipt = {'attempt_number':number,
+                'mission_run_id':result.get('run_id'), 'learning':learning,
+                'published_new_knowledge':bool(learning.get('published')),
+                'note':'A failed startup does not consume or erase previous knowledge.'}
+            write_json(source/'KNOWLEDGE.json', receipt)
+            if profile_layout:
+                runtime=base.parents[3]/'runtime/profiles'/base.parent.name/'knowledge/online/attempts'
+                runtime.mkdir(parents=True,exist_ok=True)
+                write_json(runtime/(str(number)+'.json'),receipt)
+    if existing:items[items.index(existing)] = row
+    else:items.append(row)
+    write_json(path, {'schema':'phoenix-numbered-attempts-v1','runs':items})
+    # A public view exists alongside the profile view. The timestamped and
+    # externally archived trees remain the only owners of report bytes.
+    public = base.parents[2]/entry['stage'] if profile_layout else base
+    public.mkdir(parents=True,exist_ok=True)
+    if runs:
+        link = public/str(number)
+        if not link.exists() and not link.is_symlink():
+            link.symlink_to(os.path.relpath(base/str(number),public),target_is_directory=True)
+    for view in dict.fromkeys((base,public)):
+        rows=[]
+        for item in items:
+            target = item.get('dashboard')
+            dashboard = ('<a href="'+html.escape(os.path.relpath(target,view),quote=True)+'">Full report</a>') if target else 'Unavailable'
+            knowledge = Path(item['numbered_directory'])/'KNOWLEDGE.json' if item.get('numbered_directory') else None
+            detail = ('<a href="'+html.escape(os.path.relpath(knowledge,view),quote=True)+'">Knowledge</a>') if knowledge and knowledge.is_file() else ''
+            cells=[item['number'],Path(item['batch_directory']).name,item['iteration'],item['status'],item.get('qualification_status',item.get('mission_status')),item.get('actual_goal_error_m'),item.get('online_prior_generation'),item.get('online_published_generation')]
+            rows.append('<tr>'+''.join('<td>'+html.escape(str(x))+'</td>' for x in cells)+'<td>'+dashboard+'</td><td>'+detail+'</td></tr>')
+        (view/'INDEX.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Numbered run reports</title><h1>'+entry['stage'].title()+' reports: '+base.parent.name+'</h1><p>Every attempt is retained, including startup failures. Numbers are cumulative across batches; batch iteration is separate. Mission completion and report qualification are distinct. Changes in error alone do not prove a causal learning benefit.</p><table border="1"><tr><th>Number</th><th>Batch</th><th>Iteration</th><th>Command status</th><th>Qualification</th><th>Actual goal error [m]</th><th>Consumed generation</th><th>Published generation</th><th>Report</th><th>Knowledge</th></tr>'+''.join(rows)+'</table>')
+    return number
+
+
 def preserve_tree(source, destination):
     """Move, do not duplicate, large reports; preserve links and original paths."""
     source, destination = Path(source), Path(destination)
@@ -132,6 +192,7 @@ def record(phase, logs, base, stage, iteration, total, code=0, archive=True):
                 entry['reports_complete'] = dashboard.is_file() and (mission / 'REPORT_MANIFEST.json').is_file()
                 entry['dashboard'] = str(dashboard) if dashboard.is_file() else None
                 entry['mission_status'] = summary.get('mission_status', (summary.get('qualification') or {}).get('status', 'UNKNOWN'))
+                entry['qualification_status'] = (summary.get('qualification') or {}).get('status','UNKNOWN')
                 result = read_json(target/'evidence/native/MISSION_RESULT.json')
                 learning = result.get('online_learning') or {}
                 consumed = learning.get('consumed') or {}
@@ -151,11 +212,15 @@ def record(phase, logs, base, stage, iteration, total, code=0, archive=True):
                     saved.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(summary, saved)
                     entry['training_summary'] = str(saved)
+                    for run_info in entry['report_runs']:
+                        shutil.copy2(saved,Path(run_info['directory'])/'KNOWLEDGE.json')
         except Exception as error:
             entry['status'] = 'ARCHIVE_FAILED'
             entry['archive_error'] = repr(error)
             publish(logs, entries)
             raise
+    if phase == 'end':
+        entry['report_number'] = number_attempt(base,logs,entry)
     publish(logs, entries)
     return entry
 

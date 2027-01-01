@@ -883,9 +883,24 @@ class Layer6OnlineAdapter:
         if not .5<=duration<=15.:raise ValueError('ground calibration duration outside bounded commissioning window')
         statuses=[status];start=float(status['plant_time_s']);reader=self._native_history_reader
         deadline=time.monotonic()+duration+10.
+        def ground_status():
+            # A pending environment write is transient while still DISARMED.
+            # Keep the existing overall commissioning deadline and require a
+            # newly validated status; never reuse rejected observations.
+            while True:
+                try:
+                    acquired=self._status()
+                    if acquired.get('armed') is not False or acquired.get('throttle')!=0. or not ground_contact(acquired):
+                        raise ValueError('ground calibration interrupted by vehicle lifecycle change')
+                    return acquired
+                except RuntimeError:
+                    rejection=getattr(self,'_environment_rejection',None) or {}
+                    if rejection.get('code')!='ENVIRONMENT_APPLICATION_PENDING' or time.monotonic()>=deadline:
+                        raise
+                    time.sleep(.03)
         while status['plant_time_s']-start<duration+.15:
             if time.monotonic()>=deadline:raise RuntimeError('ground calibration source-time timeout')
-            status=self._status()
+            status=ground_status()
             if status.get('armed') is not False or status.get('throttle')!=0. or not ground_contact(status):
                 raise ValueError('ground calibration interrupted by vehicle lifecycle change')
             statuses.append(status);time.sleep(.03)
@@ -895,7 +910,7 @@ class Layer6OnlineAdapter:
         history=prepare_native_imu_history(pages,expected_session_id=reader.session,
             expected_monotonic_domain_id=reader.domain,target_system=reader.target[0],target_component=reader.target[1],after_seq=after)
         self._ground_calibration=prepare_ground_calibration(history,statuses,duration_s=duration)
-        return self._status()
+        return ground_status()
 
     def online_history_ingress(self,*,history_after_seq=None,history_session_id=None):
         """Layer2-only acquisition, including the first interval since validated startup."""

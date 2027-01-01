@@ -149,6 +149,7 @@ repeat_stage() {
         if (( code != 0 )); then
             if (( failure == 0 )); then failure=$code; fi
             if (( continue_failures == 0 )); then return "$code"; fi
+            printf '[%s %s/%s] Continuing after FAIL because CONTINUE_ONLINE_FAILURE=1; previous knowledge is retained.\n' "$stage" "$iteration" "$count"
         fi
     done
     return "$failure"
