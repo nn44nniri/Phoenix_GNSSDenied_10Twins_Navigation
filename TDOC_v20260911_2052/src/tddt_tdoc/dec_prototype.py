@@ -262,7 +262,9 @@ class PrototypeTwins:
 
     def step(self,nav,wing,climate,observations,phase,transaction_id,wing_fmu=None):
         now=float(nav['time_s']);p=nav['position_ned_m'];self.coupling_receipts=[]
-        if self.learned_prior and phase not in self.prior_phases and phase in self.learned_prior['phase_power_bias_W']:
+        # A queued qualified correction owns this tick. Defer the phase seed
+        # until a tick where its value reaches the predictor.
+        if self.next_feedback is None and self.learned_prior and phase not in self.prior_phases and phase in self.learned_prior['phase_power_bias_W']:
             self.power_bias_W=float(self.learned_prior['phase_power_bias_W'][phase]);self.prior_phases.add(phase)
             self.prior_receipts.append({'phase':phase,'consumer_transaction_id':transaction_id,
                 'knowledge_hash':self.learned_prior['knowledge_hash'],'power_bias_W':self.power_bias_W,

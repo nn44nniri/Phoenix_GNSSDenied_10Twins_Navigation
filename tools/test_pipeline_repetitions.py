@@ -41,6 +41,10 @@ make_controlled_run() {
     local state=PASS
     if (( index == FAIL_AT )); then state=FAIL; fi
     printf '{"mission_status":"%s"}' "$state" > "$run/mission/MISSION_SUMMARY.json"
+    if [[ "${TEST_RETRY:-0}" == 1 && "$state" == FAIL ]]; then
+        mkdir -p "$run/evidence/native"
+        printf '{"retryable_incomplete_mission":true,"cycles":0}' > "$run/evidence/native/MISSION_RESULT.json"
+    fi
     printf '{"invocation":%s}' "$index" > "$FIXTURE_TDOC/reports/profiles/$PROFILE/TRAINING_WORKFLOW_SUMMARY.json"
     if (( index == FAIL_AT )); then return 2; fi
 }
@@ -192,6 +196,37 @@ stage_online_once() { make_controlled_run; }
             self.assertEqual(records.number_attempt(base,other,first),3)
             self.assertEqual(json.loads((base/'1/KNOWLEDGE.json').read_text()),{'invocation':1})
             self.assertEqual(len(records.read_json(base/'RUNS_INDEX.json')['runs']),3)
+
+    def test_retryable_incomplete_mission_retries_same_iteration_and_retains_every_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, summary, logs, fixture, marks = self.pipeline(
+                d,'online',3,fail_at=2,extra_config='export TEST_RETRY=1; ONLINE_RETRIES=2')
+            attempts=summary['repeated_runs']
+            self.assertEqual(result.returncode,2)  # Earlier failure remains visible.
+            self.assertEqual([(r['iteration'],r['attempt']) for r in attempts],[(1,1),(2,1),(2,2),(3,1)])
+            self.assertEqual([r['status'] for r in attempts],['PASS','FAIL','PASS','PASS'])
+            self.assertEqual(attempts[1]['report_scope'],'STARTUP_DIAGNOSTICS')
+            self.assertEqual(len(marks.read_text().splitlines()),4)
+            self.assertEqual([r['report_number'] for r in attempts],[1,2,3,4])
+            self.assertTrue(all(Path(r['dashboard']).is_file() for r in attempts))
+            self.assertTrue((logs/'online_002_retry_001.log').is_file())
+
+    def test_offline_version_archives_single_episode_store_and_restores_on_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);base=root/'tdoc/reports/profiles/dec_tddt_10twin/offline';logs=root/'logs';logs.mkdir()
+            runtime=root/'tdoc/runtime/profiles/dec_tddt_10twin'
+            store=runtime/'layer5/kstore';store.mkdir(parents=True)
+            (store/'OFFLINE_EPISODE_COMPLETED.json.gz').write_bytes(b'prior-store')
+            knowledge=runtime/'knowledge';knowledge.mkdir();(knowledge/'prior.json').write_text('prior-knowledge')
+            records.record('begin',logs,base,'offline',1,1)
+            self.assertFalse(store.exists())
+            store.mkdir();(store/'failed.json').write_text('partial-new-store')
+            (knowledge/'prior.json').write_text('partial-new-knowledge')
+            entry=records.record('end',logs,base,'offline',1,1,code=2)
+            self.assertEqual((store/'OFFLINE_EPISODE_COMPLETED.json.gz').read_bytes(),b'prior-store')
+            self.assertEqual((knowledge/'prior.json').read_text(),'prior-knowledge')
+            self.assertEqual(entry['previous_offline_version']['status'],'PREVIOUS_VERSION_RESTORED')
+            self.assertTrue((Path(entry['previous_offline_version']['backup'])/'failed_kstore/failed.json').is_file())
 
 
 if __name__ == '__main__':

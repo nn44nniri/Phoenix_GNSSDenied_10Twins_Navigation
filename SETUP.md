@@ -165,15 +165,31 @@ Offline training in the script, retain `RUN_RESET=0`, `RUN_RESET_AFTER=0`,
 once after a control-source update to establish a compatible Offline handoff;
 then set it back to `0`. Rebuilding inputs or retraining Offline can create a new
 knowledge identity, so skip those stages when comparing reuse of the same prior.
-`CONTINUE_ONLINE_FAILURE=1` explicitly attempts later runs after FAIL; set it to
-`0` to stop at the first failure. A failed startup never creates a successful
-flight or a new learned generation.
+`CONTINUE_ONLINE_FAILURE=1` allows later runs after failure. `ONLINE_RETRIES=2`
+allows two extra attempts for the same requested iteration when a transient
+startup or observation deadline failure interrupts a SITL mission and owned
+session cleanup succeeds. Each attempt gets its own numbered report, log and
+knowledge receipt. A complete flight with a failed qualification is retained
+without automatic repetition. Any failed attempt keeps the overall batch FAIL.
+Set `CONTINUE_ONLINE_FAILURE=0` for immediate stop or `ONLINE_RETRIES=0` to
+suppress additional attempts. A failed startup publishes no learned generation.
+
+The report index distinguishes `FULL_MISSION`, `PARTIAL_MISSION` and
+`STARTUP_DIAGNOSTICS` from the command and qualification results. A completed
+report manifest confirms rendering, while complete mission scope requires
+observed touchdown and DISARM. Startup diagnostics include all advertised
+pages with unavailable sections explicitly identified. Actual partial flight
+histories stop at the last recorded cycle.
 
 Motion-model adaptation is seeded once at episode startup; qualified live model
 feedback then owns that state across phase changes. Historical per-phase values
 remain recorded. Electrical phase priors still initialize their individual phases.
-Pending environment writes during ground calibration are reacquired within the
-existing commissioning deadline; freshness and flight acceptance checks remain.
+Pending environment writes and missing GUI status responses during ground
+calibration are reacquired within the existing commissioning deadline. The
+control loop reserves computation time by waiting for a fresh IMU sample before
+processing. The 300 ms command freshness limit and flight acceptance checks
+remain in force. A pending qualified electrical correction takes priority over
+a phase seed, which is deferred until a later tick can actually consume it.
 
 ### Repeated Offline and Online executions
 
@@ -183,6 +199,7 @@ then edit these parameters near the top of `run_all.sh`:
 ```bash
 OFFLINE_RUNS=1
 ONLINE_RUNS=3
+ONLINE_RETRIES=2
 CONTINUE_ONLINE_FAILURE=1
 SAVE_RUN_REPORTS=1
 RUN_RESET_AFTER=0
@@ -193,7 +210,13 @@ requested Offline invocations sequentially, followed by all Online invocations.
 Each invocation finishes its full report generation before the next starts.
 There is no factory reset or rebuild between repetitions. Each Offline episode
 has its own report/evidence tree; the final accepted Offline handoff is used by
-Online. An Offline failure stops the sequence rather than starting guidance
+Online. Layer5 KStore admits one Offline episode per store. Before explicit
+retraining, the launcher archives the earlier KStore and knowledge under
+`reports/offline_NNN/previous_offline_version/` in the external invocation
+folder. A fresh KStore records the new episode. Failed training restores the
+previous store and knowledge, retaining the failed attempt separately. This
+allows retraining after a control-source change without a factory reset and
+preserves earlier learned versions. An Offline failure stops the sequence rather than starting guidance
 with invalid knowledge.
 
 With `RUN_ONLINE=1`, to run three new Online missions using the existing valid Offline products:

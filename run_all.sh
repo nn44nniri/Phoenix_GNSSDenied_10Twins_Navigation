@@ -26,6 +26,7 @@ TERRAIN_GRID_N=6
 # Complete sequential invocations; no rebuild/download/reset BETWEEN repeats.
 OFFLINE_RUNS=1
 ONLINE_RUNS=3
+ONLINE_RETRIES=2             # Extra attempts for transient incomplete SITL missions.
 CONTINUE_ONLINE_FAILURE=1    # Try remaining Online runs; batch still returns FAIL.
 SAVE_RUN_REPORTS=1           # Keep full run trees outside the reset boundary.
 
@@ -129,28 +130,35 @@ stage_online() {
 # not only latest aliases. A failed archive stops the batch.
 repeat_stage() {
     local stage="$1" count="$2" command="$3" continue_failures="$4"
-    local iteration token code failure=0
+    local iteration attempt token code failure=0 retries=0
     local base="$TDDT_ORCHESTRATOR_ROOT/reports/profiles/$PROFILE/$stage"
     local records="$bundle_dir/tools/pipeline_run_records.py"
+    if [[ "$stage" == online ]]; then retries=$ONLINE_RETRIES; fi
     for (( iteration=1; iteration<=count; iteration++ )); do
-        printf -v token '%s_%03d' "$stage" "$iteration"
-        printf '[%s %s/%s] START\n' "$stage" "$iteration" "$count"
-        "$bootstrap_python" -B "$records" begin --logs "$log_dir" --base "$base" \
-            --stage "$stage" --iteration "$iteration" --total "$count"
-        # Errexit stays INSIDE the attempt; an `if command` wrapper would
-        # suppress Bash fail-fast behavior within the edited command body.
-        set +e
-        ( set -Eeuo pipefail; "$command" ) 2>&1 | tee "$log_dir/$token.log"
-        code=$?
-        set -e
-        "$bootstrap_python" -B "$records" end --logs "$log_dir" --base "$base" \
-            --stage "$stage" --iteration "$iteration" --total "$count" \
-            --code "$code" --archive "$SAVE_RUN_REPORTS"
-        if (( code != 0 )); then
+        for (( attempt=1; attempt<=retries+1; attempt++ )); do
+            printf -v token '%s_%03d' "$stage" "$iteration"
+            if (( attempt>1 )); then printf -v token '%s_retry_%03d' "$token" "$((attempt-1))"; fi
+            printf '[%s %s/%s, attempt %s] START\n' "$stage" "$iteration" "$count" "$attempt"
+            "$bootstrap_python" -B "$records" begin --logs "$log_dir" --base "$base" \
+                --stage "$stage" --iteration "$iteration" --total "$count" --attempt "$attempt"
+            # Each invocation retains fail-fast inside the actual stage command.
+            set +e
+            ( set -Eeuo pipefail; "$command" ) 2>&1 | tee "$log_dir/$token.log"
+            code=$?
+            set -e
+            "$bootstrap_python" -B "$records" end --logs "$log_dir" --base "$base" \
+                --stage "$stage" --iteration "$iteration" --total "$count" --attempt "$attempt" \
+                --code "$code" --archive "$SAVE_RUN_REPORTS"
+            if (( code == 0 )); then break; fi
             if (( failure == 0 )); then failure=$code; fi
             if (( continue_failures == 0 )); then return "$code"; fi
-            printf '[%s %s/%s] Continuing after FAIL because CONTINUE_ONLINE_FAILURE=1; previous knowledge is retained.\n' "$stage" "$iteration" "$count"
-        fi
+            if (( attempt<=retries )) && [[ -f "$log_dir/$token.log.retryable" ]]; then
+                printf '[%s %s/%s] Retrying incomplete mission after transient failure; previous report and knowledge saved.\n' "$stage" "$iteration" "$count"
+            else
+                printf '[%s %s/%s] Continuing after FAIL because CONTINUE_ONLINE_FAILURE=1; previous knowledge is retained.\n' "$stage" "$iteration" "$count"
+                break
+            fi
+        done
     done
     return "$failure"
 }
@@ -188,7 +196,9 @@ Stages: reset bootstrap reference twins flightstack layers datasets prototype of
 Runs only stages enabled by RUN_* switches; --from/--through do not enable them.
 Per-run reports are saved externally. Initial reset deletes old in-bundle products.
 Set CONTINUE_ONLINE_FAILURE=0 to stop at the first Online failure; otherwise all
-requested attempts run and any failure makes the overall batch FAIL.
+requested iterations run and any failure makes the overall batch FAIL.
+ONLINE_RETRIES controls additional attempts after identified transient incomplete
+SITL missions. Every retry retains a separate report and status.
 To reuse an accepted Offline handoff for Online, use --from online and keep its
 model, data, configuration and forcing unchanged. See SETUP.md for prerequisites.
 HELP
@@ -337,6 +347,7 @@ main() {
     for flag in "${SWITCH[@]}" RUN_RESET_AFTER CONTINUE_ONLINE_FAILURE SAVE_RUN_REPORTS; do
         [[ "${!flag}" == 0 || "${!flag}" == 1 ]] || { printf '%s must be 0 or 1\n' "$flag" >&2; return 2; }
     done
+    [[ "$ONLINE_RETRIES" =~ ^[0-9]+$ ]] || { printf 'ONLINE_RETRIES must be a nonnegative integer\n' >&2; return 2; }
     for flag in OFFLINE_RUNS ONLINE_RUNS; do
         [[ "${!flag}" =~ ^[1-9][0-9]*$ ]] || { printf '%s must be a positive integer\n' "$flag" >&2; return 2; }
     done
@@ -346,8 +357,8 @@ main() {
         if [[ "${!flag}" == 1 ]]; then selected_stages+=("$stage"); fi
     done
     if (( dry_run )); then
-        printf '[COUNTS] offline=%s online=%s continue_online_failure=%s save_reports=%s\n' \
-            "$OFFLINE_RUNS" "$ONLINE_RUNS" "$CONTINUE_ONLINE_FAILURE" "$SAVE_RUN_REPORTS"
+        printf '[COUNTS] offline=%s online=%s continue_online_failure=%s save_reports=%s online_retries=%s\n' \
+            "$OFFLINE_RUNS" "$ONLINE_RUNS" "$CONTINUE_ONLINE_FAILURE" "$SAVE_RUN_REPORTS" "$ONLINE_RETRIES"
         for stage in "${STAGES[@]}"; do
             flag="${SWITCH[$stage]}"
             if [[ "${!flag}" == 1 ]]; then

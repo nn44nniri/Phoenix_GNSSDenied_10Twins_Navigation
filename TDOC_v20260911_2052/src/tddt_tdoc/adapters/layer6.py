@@ -690,6 +690,9 @@ class Layer6OnlineAdapter:
         self._environment_status_witness=None
         checked=self._check_environment_binding()
         status=self._get_client().gui_status(timeout=timeout,include_imu_samples=include_imu_samples)
+        if status is None:
+            self._reject_environment('STATUS_RESPONSE_UNAVAILABLE')
+            return None,False
         ready=self._environment_state_ready(status,checked) and self._fresh(status)
         if ready:
             self._environment_status_witness={'status':status,'digest':sha256_obj(status),
@@ -895,7 +898,7 @@ class Layer6OnlineAdapter:
                     return acquired
                 except RuntimeError:
                     rejection=getattr(self,'_environment_rejection',None) or {}
-                    if rejection.get('code')!='ENVIRONMENT_APPLICATION_PENDING' or time.monotonic()>=deadline:
+                    if rejection.get('code') not in ('ENVIRONMENT_APPLICATION_PENDING','STATUS_RESPONSE_UNAVAILABLE') or time.monotonic()>=deadline:
                         raise
                     time.sleep(.03)
         while status['plant_time_s']-start<duration+.15:

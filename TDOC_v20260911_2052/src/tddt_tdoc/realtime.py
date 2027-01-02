@@ -21,6 +21,22 @@ from .model_compatibility import capture_model_dependencies
 from .knowledge_handoff import OfflineKnowledgeHandoff
 
 
+def fresh_control_sample(io, after, *, max_age_s=.1, wait_s=.2):
+    """Reserve computation time inside the existing 300 ms submission limit."""
+    end=time.monotonic()+wait_s
+    while True:
+        try:
+            measurements,samples,validation=io.sample(after)
+            age=time.monotonic()-measurements['HIGHRES_IMU']['received_monotonic']
+            if samples and 0<=age<=max_age_s:
+                return measurements,samples,validation
+        except RuntimeError as exc:
+            if not str(exc).startswith('stale or missing '):raise
+        if time.monotonic()>=end:
+            raise ValueError('fresh control observation unavailable before MPC computation')
+        time.sleep(.005)
+
+
 class ContactSupport:
     """Latch barometer/IMU support evidence through motor-cut transients.
 
@@ -222,9 +238,7 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
         with (out/'cycles.jsonl').open('w',buffering=1) as log:
             while cycles<max_cycles:
                 cycle_start=time.monotonic();cycles+=1;tx=run_id+f'-c{cycles:06d}';stage_time=cycle_start;stage_times={}
-                measurements,samples,validation=io.sample(twins.last)
-                if time.monotonic()-measurements['HIGHRES_IMU']['received_monotonic']>.3:
-                    raise ValueError('source observation stale before control')
+                measurements,samples,validation=fresh_control_sample(io,twins.last)
                 stage_times['sample']=time.monotonic()-stage_time;stage_time=time.monotonic()
                 if next_feedback is not None:consumed+=1
                 specialist=io.specialist_samples() if prototype else {}
@@ -413,8 +427,18 @@ def run_realtime_mission(cfg,*,hover_seconds=None,height_m=3.,max_cycles=20000,g
             except Exception as exc:result['dec_shadow_close_error']=repr(exc)
         if io:io.close()
         if climate:climate.close()
-        l6.close();legacy_l5.close();l2.close()
+        result['native_cleanup']=l6.reset_online_session('adapter_close',l6._episode_id)
+        legacy_l5.close();l2.close()
+        if not result['native_cleanup'].get('ok'):
+            result['status']='FAIL'
         result.update(cycles=cycles,accepted_feedback=accepted,consumed_feedback=consumed)
+        error=result.get('error','')
+        result['retryable_incomplete_mission']=bool(result['native_cleanup'].get('ok') and not result.get('touchdown_confirmed') and (
+            'source observation expired before MPC submission' in error or
+            'fresh control observation unavailable before MPC computation' in error or
+            (cycles==0 and any(reason in error for reason in (
+                'STATUS_RESPONSE_UNAVAILABLE','ENVIRONMENT_APPLICATION_PENDING',
+                'same Native FCU heartbeat unavailable','native component/panel readiness timeout')))))
         (out/'MISSION_RESULT.json').write_text(json.dumps(result,indent=2,default=str))
         print('REALTIME_RESULT',out/'MISSION_RESULT.json',result['status'],result.get('error',''),flush=True)
     return result

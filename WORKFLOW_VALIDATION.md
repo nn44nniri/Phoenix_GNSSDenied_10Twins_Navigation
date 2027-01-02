@@ -339,3 +339,62 @@ The small control-source corrections change model identity, so one Offline
 revalidation without reset is required before the corrected Online code starts.
 Stored historical knowledge is retained; compatibility checks are not bypassed.
 Receipts are in `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/numbered_reports_20270101/`.
+
+## Complete three-episode Online validation — 2027-01-01
+
+The preceding user batch contained a startup failure with no recorded cycles,
+a full flight with an erroneous phase-prior consumption receipt, and a flight
+interrupted at cycle 751. All three report manifests had been produced, but only
+one report described a complete flight. The startup failure had a missing GUI
+status response misclassified as binding-identity mismatch. The interrupted
+flight had a 0.308 s observation age before MPC submission, including about
+0.266 s before computation. At phase boundaries, same-tick live electrical
+feedback had overwritten a phase prior after its consumption receipt was issued.
+
+Missing GUI responses now have a distinct transient classification and are
+reacquired during ground commissioning within the existing deadline. The
+control loop selects a fresh IMU observation before computation while retaining
+its full integration interval. The existing 0.300 s submission-age limit
+remains in force. Phase prior initialization is deferred when a qualified live
+correction owns the tick, so consumption receipts reflect the actual predictor
+input. Numbered indexes distinguish full mission, partial mission and startup
+diagnostic reports. All advertised pages in zero-cycle diagnostic reports are
+available with explicit missing-data content. `ONLINE_RETRIES=2` permits bounded
+extra attempts for transient incomplete SITL missions after verified cleanup;
+each attempt retains its own report, log and learning receipt. Earlier failures
+remain visible in overall status.
+
+An initial actual retraining attempt revealed the Layer5 one-episode KStore
+admission limit. The launcher now preserves the previous KStore and knowledge
+version before explicit retraining, creates a new per-episode store and restores
+the previous version if training fails. The original KStore admission rule
+remains intact. The successful actual validation used existing data and builds,
+no factory reset, one complete Offline training invocation and three full Native
+Online invocations. The previous knowledge version is archived externally.
+
+| Online iteration | Report number | Recorded cycles | Actual goal error (m) | Qualification | Published generation |
+| --- | --- | ---: | ---: | --- | ---: |
+| 1 | 4 | 4498 | 66.440 | FAIL | 1 |
+| 2 | 5 | 4498 | 12.145 | PASS | 2 |
+| 3 | 6 | 4510 | 9.931 | PASS | 3 |
+
+All three flights recorded touchdown, normal DISARM and successful Native
+cleanup. Every full Online report contains 38 HTML pages and 370 manifest-listed
+files, and the Offline report contains 36 HTML pages and 261 manifest-listed
+files. All report-file sizes and SHA256 hashes were verified after archiving.
+All advertised page links exist. No retry was needed during the successful
+three-flight execution. The exact parent hashes and actual first-cycle motion
+and power model values establish that iterations 2 and 3 consumed the preceding
+Online generations. The observed decrease in goal error is an experimental
+result, not a guarantee of monotonic improvement. The first flight exceeded the
+unchanged 25 m goal-error criterion, so the overall batch correctly remains FAIL
+despite all three reports and missions being complete. Iterations 2 and 3 passed
+the independent required qualification checks. Supplementary desktop screenshot
+verification was incomplete; this did not change any mandatory check.
+
+Seventy-six controlled tests passed (51 learning/prototype/realtime and
+Native-session tests, 13 repetition tests, 12 shell tests). The previous user's
+zero-cycle startup report was regenerated as a separate 38-page diagnostic
+report with the original raw result hash unchanged. Actual validation evidence,
+archived previous knowledge and the new batch report index are outside the
+bundle under `../_validation/Phoenix_GNSSDenied_10Twins_Navigation/complete_online_fix_20270101/`.

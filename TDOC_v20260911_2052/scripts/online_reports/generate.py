@@ -100,7 +100,7 @@ s.addEventListener('change',show);q.addEventListener('input',show);n.addEventLis
     body = f'''<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8"><title>{html.escape(title)}</title><style>{style}</style>
 <script src="assets/plotly.min.js"></script><script src="assets/explorer_data.js"></script>
 <h1>{html.escape(title)}</h1><nav>{links}</nav><p class="badge">Mission result: {html.escape(str(summary['mission_status']))}; Post-run qualification: <strong>{qualification['status']}</strong>. Report generation does not imply mission acceptance.</p>
-<table>{rows}</table><p>{scope_text}</p><p>Recorded twin participation: {html.escape(twin_text)}</p><p>Unavailable values remain unknown. Plots and evidence exploration work without Internet access.</p>{extra}{figures_html}{explorer}</html>'''
+<table>{rows}</table><p>{scope_text}</p><p>Report scope: {html.escape(str(summary.get('report_scope','OFFLINE_TRAINING')))}. {html.escape(str(summary.get('failure_reason') or ''))}</p><p>Recorded twin participation: {html.escape(twin_text)}</p><p>Unavailable values remain unknown. Plots and evidence exploration work without Internet access.</p>{extra}{figures_html}{explorer}</html>'''
     path.write_text(body, encoding='utf-8')
 
 
@@ -242,6 +242,12 @@ def generate(source, out, *, evidence=None, config=None):
         summary['report_pages'].update(INSIGHT_PAGES)
         from .twin_activity import PAGES as ACTIVITY_PAGES
         summary['report_pages'].update(ACTIVITY_PAGES)
+    if not offline:
+        summary['report_scope']='FULL_MISSION' if result.get('touchdown_confirmed') and result.get('disarm_confirmed') else ('PARTIAL_MISSION' if rows else 'STARTUP_DIAGNOSTICS')
+        summary['failure_reason']=result.get('error')
+        if not rows and getattr(config,'profile',None)=='dec_tddt_10twin':
+            from .twin_activity import PAGES as ACTIVITY_PAGES
+            summary['report_pages'].update({**DYNAMIC_PAGES,**VIEW_PAGES,**{n:title for n,(_,title,_) in DOMAIN_PAGES.items()},**INSIGHT_PAGES,**ACTIVITY_PAGES})
     summary['offline_training']=result.get('learned_knowledge') if offline else (result.get('DEC_TDDT') or {}).get('offline_knowledge_consumed')
     summary['execution_kind']=result.get('execution_kind','LIVE_SITL')
     if dec_report:
@@ -406,6 +412,12 @@ def generate(source, out, *, evidence=None, config=None):
             summary.setdefault('report_pages',{}).update(activity_pages)
             for name,title in activity_pages.items():
                 (out/name).write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>'+title+'</title><h1>'+title+'</h1><p>Unavailable: no completed mission cycles were recorded. The mission remains FAIL; no activity or successful command loops are inferred.</p><a href="MISSION_MANAGEMENT_DASHBOARD.html">Mission dashboard</a></html>')
+    # A startup failure has diagnostic pages but cannot contain route or
+    # takeoff/landing history. Every advertised link must still be usable.
+    if not rows:
+        for name,title in summary['report_pages'].items():
+            if not (out/name).exists():
+                _page(out/name,title,[],summary,'<p>Unavailable: no mission control cycles were recorded.</p>')
     equivalence = _coverage(out, offline_root)
     write_json(out / 'REPORT_EQUIVALENCE.json', equivalence)
     write_json(out / 'MISSION_SUMMARY.json',clean(summary))

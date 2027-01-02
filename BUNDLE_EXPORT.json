@@ -114,6 +114,46 @@
       ],
       "offline_handoff_and_online_state_hashes_unchanged": true,
       "full_mission_rerun_for_this_update": false
+    },
+    "complete_online_reports": {
+      "verified_on": "2027-01-01",
+      "targeted_tests_passed": 51,
+      "repetition_tests_passed": 13,
+      "shell_tests_passed": 12,
+      "actual_offline_training": "PASS",
+      "actual_online_full_missions": 3,
+      "actual_report_html_counts": [
+        38,
+        38,
+        38
+      ],
+      "manifest_files_per_online_report": 370,
+      "all_manifest_file_hashes_verified": true,
+      "online_qualification": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ],
+      "actual_goal_errors_m": [
+        66.44036185978449,
+        12.145194438523177,
+        9.931429424301042
+      ],
+      "online_cycles": [
+        4498,
+        4498,
+        4510
+      ],
+      "online_generation_chain": [
+        1,
+        2,
+        3
+      ],
+      "actual_retries_needed": 0,
+      "previous_knowledge_archived": true,
+      "actual_factory_reset_executed": false,
+      "batch_returncode": 2,
+      "batch_failure_reason": "First full flight exceeded unchanged goal-error limit; all reports complete"
     }
   },
   "validation_execution_note": "Iterative source-build and resumed workflow attempts are individually recorded; no uninterrupted reset-to-Online invocation is claimed. Final prototype/Offline/Online sequence returned zero.",

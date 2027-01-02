@@ -206,3 +206,15 @@ def test_live_ffd_replaces_background_in_actual_wing_fmi_adapter(monkeypatch,pro
     assert calls[0][1]['inputs']=={'wind_n':-1.,'wind_e':2.,'wind_d':-3.}
     receipt=next(r for r in packet['coupling_receipts'] if r['edge_id']=='R07')
     assert receipt['consumed'] and receipt['consumer_transaction_id']=='synthetic-0'
+
+
+def test_phase_prior_receipt_is_deferred_when_live_feedback_owns_tick(prototype):
+    prototype.learned_prior={'knowledge_hash':'controlled-prior','phase_power_bias_W':{'landing_flare':1.5}}
+    prototype.next_feedback={'feedback_id':'controlled-live','power_bias_W':.3}
+    _,first=cycle(prototype,0)
+    assert first['power_bias_W']==.3
+    assert not prototype.prior_receipts
+    _,second=cycle(prototype,1)
+    assert second['power_bias_W']==1.5
+    assert prototype.prior_receipts[0]['consumer_transaction_id']=='synthetic-1'
+    assert prototype.prior_receipts[0]['power_bias_W']==second['power_bias_W']

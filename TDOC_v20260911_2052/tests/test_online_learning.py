@@ -140,3 +140,38 @@ def test_ground_pending_environment_still_obeys_original_deadline(monkeypatch):
     monkeypatch.setattr(module.time,'monotonic',lambda:next(clock))
     with pytest.raises(RuntimeError,match='controlled pending'):
         adapter._prepare_ground_calibration({'plant_time_s':0.})
+
+
+def test_empty_gui_response_is_transport_timeout_not_identity_mismatch():
+    from tddt_tdoc.adapters.layer6 import Layer6OnlineAdapter
+    adapter=Layer6OnlineAdapter.__new__(Layer6OnlineAdapter)
+    adapter._check_environment_binding=lambda: {'expected':{'binding_id':'controlled'}}
+    adapter._get_client=lambda:SimpleNamespace(gui_status=lambda **kwargs:None)
+    adapter._environment_state_ready=lambda *args:pytest.fail('No response must not enter the identity validator')
+    assert adapter._acquire_environment_status()==(None,False)
+    assert adapter._environment_rejection['code']=='STATUS_RESPONSE_UNAVAILABLE'
+
+
+def test_fresh_control_acquisition_rejects_old_sample_without_losing_interval(monkeypatch):
+    import tddt_tdoc.realtime as realtime
+    clock=iter([10.,10.,10.01,10.02])
+    monkeypatch.setattr(realtime.time,'monotonic',lambda:next(clock))
+    monkeypatch.setattr(realtime.time,'sleep',lambda _:None)
+    calls=[]
+    def sample(after):
+        calls.append(after)
+        timestamp=9.74 if len(calls)==1 else 10.01
+        return {'HIGHRES_IMU':{'received_monotonic':timestamp}},[{'plant_time_s':4.1}],{}
+    measurements,samples,_=realtime.fresh_control_sample(SimpleNamespace(sample=sample),4.)
+    assert calls==[4.,4.]
+    assert measurements['HIGHRES_IMU']['received_monotonic']==10.01
+    assert samples[0]['plant_time_s']==4.1
+
+
+def test_fresh_control_acquisition_fails_on_persistent_old_samples(monkeypatch):
+    import tddt_tdoc.realtime as realtime
+    clock=iter([10.,10.25,10.26])
+    monkeypatch.setattr(realtime.time,'monotonic',lambda:next(clock))
+    io=SimpleNamespace(sample=lambda after:({'HIGHRES_IMU':{'received_monotonic':9.99}},[{}],{}))
+    with pytest.raises(ValueError,match='fresh control observation unavailable'):
+        realtime.fresh_control_sample(io,4.)

@@ -114,3 +114,9 @@ Open `TDOC_v20260911_2052/reports/online/INDEX.html` or its `offline/` equivalen
 for numbered full reports (`1/`, `2/`, ...), qualification results and learning
 generations. Each run contains `KNOWLEDGE.json`. Latest-run shortcuts remain
 available; SETUP.md explains numbering across batches and Online-only reuse.
+
+`ONLINE_RETRIES=2` permits bounded additional attempts for transient incomplete
+SITL missions with successful cleanup. Numbered reports identify full flights,
+partial flights and startup diagnostics. Explicit Offline retraining versions
+its one-episode KStore, preserving the previous knowledge and restoring it if
+the new training fails.
